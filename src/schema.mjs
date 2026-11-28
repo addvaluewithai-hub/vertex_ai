@@ -1,5 +1,9 @@
 const IMAGES = new Set(["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image"]);
 const VIDEOS = new Set(["gemini-omni-1.1-flash-preview"]);
+// Songs. lyria-3-pro-preview and lyria-3-clip-preview are the IDs Google Cloud documents for the Agent Platform;
+// lyria-3.5 is documented for the Gemini Developer API and is accepted here so it can be tried on the platform.
+const MUSIC = new Set(["lyria-3-pro-preview","lyria-3-clip-preview","lyria-3.5"]);
+const MUSIC_FIELDS = new Set(["schemaVersion","mode","kind","prompt","model"]);
 export function validatedReferenceImageUri(value) {
   if (typeof value !== "string" || value.length > 1500) fail("Invalid reference_image_uri");
   if (/^gs:\/\/[a-z0-9][a-z0-9._-]{2,220}\/[^\s?#]{1,800}$/.test(value)) return value;
@@ -10,6 +14,13 @@ export function validatedReferenceImageUri(value) {
     fail("reference_image_uri must be gs://bucket/object or a public Cloudinary image HTTPS URL");
   return u.href;
 }
+// A reference image kept in this repository (committed under refs/), read from the Actions checkout.
+const REPO_REF=/^refs\/([A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(png|jpe?g|webp)$/;
+export function validatedReferenceSource(value) {
+  if (typeof value === "string" && !value.includes("..") && value.length <= 200 && REPO_REF.test(value)) return value;
+  return validatedReferenceImageUri(value);
+}
+export const MAX_IMAGE_REFERENCES = 3;
 export function validatedCloudinaryVideoUrl(value) {
   if (typeof value !== "string" || value.length > 1500) fail("source_video_url must be a Cloudinary HTTPS URL");
   let u;
@@ -28,23 +39,36 @@ export function validateJobId(v) {
 }
 export function validateRequest(x, policy={}) {
   if(!x || typeof x!=="object" || Array.isArray(x)) fail("Expected request JSON object");
-  const allowed=new Set(["schemaVersion","mode","kind","prompt","model","aspect_ratio","image_size","duration_seconds","resolution","reference_image_uri","source_video_url","source_video_uri","trim_start_seconds","trim_duration_seconds","preserve_audio"]);
+  const allowed=new Set(["schemaVersion","mode","kind","prompt","model","aspect_ratio","image_size","duration_seconds","resolution","reference_image_uri","source_video_url","source_video_uri","trim_start_seconds","trim_duration_seconds","preserve_audio","reference_images"]);
   for(const k of Object.keys(x)) if(!allowed.has(k)) fail("Unknown request field: "+k);
   if(x.schemaVersion!==1) fail("schemaVersion must equal 1");
   const mode=x.mode??"dry-run";
   if(!["dry-run","produce"].includes(mode)) fail("mode must be dry-run or produce");
-  if(!["image","video","video_edit"].includes(x.kind)) fail("kind must be image, video or video_edit");
+  if(!["image","video","video_edit","music"].includes(x.kind)) fail("kind must be image, video, video_edit or music");
   if(typeof x.prompt!=="string" || x.prompt.trim().length<3 || x.prompt.length>4000) fail("prompt must contain 3-4000 characters");
+  if(x.kind==="music"){
+    // One song per job from a text prompt (style description plus optional "Lyrics:" block). No image input.
+    for(const k of Object.keys(x)) if(!MUSIC_FIELDS.has(k)) fail("Field not allowed in music request: "+k);
+    const model=x.model??"lyria-3-pro-preview";
+    if(!MUSIC.has(model)) fail("Unsupported model for kind");
+    return {schemaVersion:1,mode,kind:"music",prompt:x.prompt.trim(),model};
+  }
   const image=x.kind==="image",model=x.model??(image?"gemini-3.1-flash-lite-image":"gemini-omni-1.1-flash-preview");
   if(!(image?IMAGES:VIDEOS).has(model)) fail("Unsupported model for kind");
   const aspect_ratio=x.aspect_ratio??(image?"1:1":x.kind==="video_edit"?"9:16":"16:9");
   if(!RATIOS.has(aspect_ratio) || (!image && !["16:9","9:16"].includes(aspect_ratio))) fail("Unsupported aspect_ratio");
   const common={schemaVersion:1,mode,kind:x.kind,prompt:x.prompt.trim(),model,aspect_ratio};
+  if(!image && x.reference_images!==undefined) fail("reference_images only applies to images");
   if(image) {
     if(x.duration_seconds!==undefined || x.resolution!==undefined || x.reference_image_uri!==undefined || x.source_video_url!==undefined || x.source_video_uri!==undefined || x.trim_start_seconds!==undefined || x.trim_duration_seconds!==undefined || x.preserve_audio!==undefined) fail("Video fields not allowed in image request");
     const image_size=x.image_size??"1K";
     if(image_size!=="1K") fail("Only 1K images allowed to limit cost");
-    return {...common,image_size};
+    if(x.reference_images===undefined) return {...common,image_size};
+    if(!Array.isArray(x.reference_images) || x.reference_images.length<1 || x.reference_images.length>MAX_IMAGE_REFERENCES)
+      fail("reference_images must list 1-"+MAX_IMAGE_REFERENCES+" images");
+    const reference_images=x.reference_images.map(validatedReferenceSource);
+    if(new Set(reference_images).size!==reference_images.length) fail("reference_images must not repeat");
+    return {...common,image_size,reference_images};
   }
   if(x.image_size!==undefined) fail("image_size only applies to images");
   const resolution=x.resolution??"360p",maxResolution=policy.maxResolution??process.env.MAX_VIDEO_RESOLUTION??"360p";
@@ -85,3 +109,48 @@ export function videoPart(r) {
   return parts.find(p=>p?.type==="video" && typeof p.data==="string")??(r?.output_video?.data?r.output_video:null);
 }
 
+export function modelOutputParts(r) {
+  return (r?.steps??[]).filter(s=>s?.type==="model_output").flatMap(s=>s.content??[]);
+}
+// Finds the generated audio wherever the response carries it: an Interactions content part
+// ({type:"audio",mime_type,data}) or a generateContent-style part ({inlineData:{mimeType,data}}).
+export function audioPart(r) {
+  const seen=new Set();
+  const walk=(v,depth)=>{
+    if(!v || typeof v!=="object" || depth>8 || seen.has(v)) return null;
+    seen.add(v);
+    if(Array.isArray(v)){ for(const x of v){ const f=walk(x,depth+1); if(f) return f; } return null; }
+    const mime=v.mime_type??v.mimeType;
+    if(typeof v.data==="string" && v.data.length && (v.type==="audio" || /^audio\//.test(mime??""))) return {type:"audio",mime_type:mime??null,data:v.data};
+    for(const k of Object.keys(v)){ const f=walk(v[k],depth+1); if(f) return f; }
+    return null;
+  };
+  return walk(r,0);
+}
+// Structure of a response with every value replaced by its type, for diagnosing an unexpected shape without logging media.
+export function responseShape(v,depth=0) {
+  if(typeof v==="string") return v.length>40?"string("+v.length+")":v;
+  if(v===null || typeof v!=="object") return v;
+  if(depth>6) return "…";
+  if(Array.isArray(v)) return v.slice(0,6).map(x=>responseShape(x,depth+1));
+  return Object.fromEntries(Object.keys(v).slice(0,20).map(k=>[k,responseShape(v[k],depth+1)]));
+}
+// Lyria also returns the lyrics and a description of the song as text.
+export function musicText(r) {
+  return modelOutputParts(r).filter(p=>p?.type==="text" && typeof p.text==="string").map(p=>p.text.trim()).filter(Boolean).join("\n\n").slice(0,4000);
+}
+export function buildMusicRequest(req) {
+  if(req?.kind!=="music") throw Error("Not a music request");
+  return {model:req.model,input:[{type:"user_input",content:[{type:"text",text:req.prompt}]}]};
+}
+// The documented body came back "completed" with no steps on the first live jobs, so the factory tries the
+// other request layouts the Interactions API accepts for media, in this order, until one returns audio.
+export function musicRequestVariants(req) {
+  const documented=buildMusicRequest(req), parts=[{type:"text",text:req.prompt}];
+  return [
+    {name:"v1 user_input",api:"v1",body:documented},
+    {name:"v1 string input + audio response_format",api:"v1",body:{model:req.model,input:req.prompt,response_format:{type:"audio"}}},
+    {name:"v1beta1 parts + inline audio response_format",api:"v1beta1",body:{model:req.model,input:parts,response_format:[{type:"audio",delivery:"inline"}]}},
+    {name:"v1beta1 user_input",api:"v1beta1",body:documented}
+  ];
+}

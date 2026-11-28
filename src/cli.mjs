@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {join} from "node:path";
-import {validateRequest,validateJobId,imageParts,videoPart} from "./schema.mjs";
+import {validateRequest,validateJobId,imageParts,videoPart,audioPart,musicText,musicRequestVariants,responseShape} from "./schema.mjs";
 import {prepareEditVideoInput,buildEditRequest,remuxOriginalAudio} from "./edit-video.mjs";
-import {prepareReferenceImage,buildVideoRequest} from "./reference-image.mjs";
+import {prepareReferenceImage,buildVideoRequest,buildImageRequest,referenceToGeminiPart} from "./reference-image.mjs";
 function arg(k,d){const n=process.argv.indexOf("--"+k);return n<0?d:process.argv[n+1];}
 function fail(m){throw Error(m);}
 async function post(url,payload){
@@ -27,10 +27,33 @@ async function generate(req,project){
   if(typeof project!=="string" || !/^[a-z][a-z0-9-]{4,62}$/.test(project)) fail("Missing/invalid GCP_PROJECT_ID");
   if(req.kind==="image"){
     const url="https://aiplatform.googleapis.com/v1/projects/"+project+"/locations/global/publishers/google/models/"+req.model+":generateContent";
-    const r=await post(url,{contents:[{role:"user",parts:[{text:req.prompt}]}],generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:req.aspect_ratio,imageSize:req.image_size}}});
+    const refs=[];
+    for(const source of req.reference_images??[]) refs.push(await referenceToGeminiPart(source));
+    const r=await post(url,buildImageRequest(req,refs));
     const p=imageParts(r)[0]?.inlineData;
     if(!p) fail("Image model returned no supported image");
     return {bytes:outputBytes(p.data),mime:p.mimeType,usage:r.usageMetadata?.totalTokenCount??null};
+  }
+  if(req.kind==="music"){
+    // Lyria runs on the Interactions API, global location only.
+    const notes=[];
+    for(const variant of musicRequestVariants(req)){
+      let r;
+      try{ r=await post("https://aiplatform.googleapis.com/"+variant.api+"/projects/"+project+"/locations/global/interactions",variant.body); }
+      catch(e){
+        // A rejected layout (400/404) generated nothing, so the next layout is safe to try. Anything else stops the job.
+        if(!/^Google Cloud HTTP (400|404):/.test(e.message)) throw e;
+        notes.push(variant.name+": "+e.message.slice(0,160));
+        continue;
+      }
+      const p=audioPart(r);
+      if(p) return {bytes:outputBytes(p.data),mime:p.mime_type??"audio/mpeg",usage:r.usage?.total_tokens??null,interaction_id:r.id??null,text:musicText(r)||null,request_layout:variant.name};
+      const shape=JSON.stringify(responseShape(r)).slice(0,1200);
+      notes.push(variant.name+": no audio "+shape);
+      // Output without audio means the model ran; do not send (and pay for) the same song again.
+      if(Array.isArray(r?.steps)&&r.steps.length){ const e=Error("Lyria returned output without audio"); e.shape=notes.join(" | ").slice(0,3000); throw e; }
+    }
+    const e=Error("Lyria returned no inline audio for any request layout"); e.shape=notes.join(" | ").slice(0,3000); throw e;
   }
   const url="https://aiplatform.googleapis.com/v1beta1/projects/"+project+"/locations/global/interactions";
   if(req.kind==="video_edit"){
@@ -52,7 +75,7 @@ async function generate(req,project){
   if(!p) fail("Omni returned no inline video");
   return {bytes:outputBytes(p.data),mime:p.mime_type??"video/mp4",usage:r.usage?.total_tokens??null,interaction_id:r.id??null};
 }
-function extension(m){return {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","video/mp4":"mp4"}[m]??null;}
+function extension(m){return {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","video/mp4":"mp4","audio/mpeg":"mp3","audio/mp3":"mp3","audio/wav":"wav","audio/x-wav":"wav"}[m]??null;}
 async function publish(path,kind,jobId){
   if(!process.env.CLOUDINARY_URL) return null;
   try {
@@ -90,19 +113,21 @@ async function main(){
     await mkdir(outDir,{recursive:true});
     const name=jobId+"."+ext,local=join(outDir,name);
     await writeFile(local,item.bytes);
+    // Cloudinary stores audio under the "video" resource type.
     const url=await publish(local,req.kind==="image"?"image":"video",jobId);
     if(!url) fail("Cloudinary upload failed; model request may already have incurred usage charges.");
     result={...result,status:"completed",completed_at:new Date().toISOString(),
-      usage_tokens:item.usage,interaction_id:item.interaction_id??null,
+      usage_tokens:item.usage,interaction_id:item.interaction_id??null,...(item.text?{model_text:item.text}:{}),...(item.request_layout?{request_layout:item.request_layout}:{}),
       output:{filename:"out/"+name,mime_type:item.mime,bytes:item.bytes.length,...(url?{url}:{})},
       github_run_url:process.env.GITHUB_REPOSITORY&&process.env.GITHUB_RUN_ID
         ?"https://github.com/"+process.env.GITHUB_REPOSITORY+"/actions/runs/"+process.env.GITHUB_RUN_ID:null};
     if(process.env.CLOUDINARY_URL&&!url) result.delivery_warning="Cloudinary delivery failed; use GitHub artifact";
-  }catch(e){result={...result,status:"failed",error:String(e.message).slice(0,500)};process.exitCode=1;}
+  }catch(e){result={...result,status:"failed",error:String(e.message).slice(0,500),...(e.shape?{response_shape:e.shape}:{})};process.exitCode=1;}
   await writeFile(outputPath,JSON.stringify(result,null,2)+"\n");
   console.log("Job "+jobId+": "+result.status);
   if(result.output?.url) console.log("Media URL: "+result.output.url);
   if(result.status==="failed") console.error(result.error);
+  if(result.response_shape) console.error("Response shape: "+result.response_shape);
 }
 main().catch(e=>{console.error("Factory error: "+e.message);process.exitCode=1;});
 
