@@ -1,0 +1,34 @@
+{
+  "voice": "Puck",
+  "routing": "quality",
+  "format": "wav",
+  "sample_rate": 24000,
+  "temperature": 1,
+  "transcript": {
+    "language_codes": [
+      "ar-EG",
+      "en-US"
+    ],
+    "write_vtt": true
+  },
+  "turns": [
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Warm and playful, on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: quick and lively like a good social-media explainer, no long gaps inside a sentence. Cairo pronunciation: دلوقتي, تاني, بقالي. THIS LINE: proud and fond, a congratulation with a big smile in the voice.",
+      "text": "<lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"juːv bɪn ˈseɪɪŋ ɪt ˈraɪt fər ə hoʊl ˈmɪnɪt | sɪns ðɪs ˈvɪdioʊ ˈstɑːrtɪd\">You've been saying it right for a whole minute.. since this video started.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Warm and playful, on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: quick and lively like a good social-media explainer, no long gaps inside a sentence. Cairo pronunciation: دلوقتي, تاني, بقالي. THIS LINE: bursting with joy, a congratulation with a big smile in the voice.",
+      "text": "<lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"juːv bɪn ˈseɪɪŋ ɪt ˈraɪt fər ə hoʊl ˈmɪnɪt | sɪns ðɪs ˈvɪdioʊ ˈstɑːrtɪd\">You've been saying it right for a whole minute.. since this video started.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Warm and playful, on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: quick and lively like a good social-media explainer, no long gaps inside a sentence. Cairo pronunciation: دلوقتي, تاني, بقالي. THIS LINE: proud and fond, a congratulation with a big smile in the voice.",
+      "text": "<lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"juːv bɪn ˈseɪɪŋ ɪt ˈraɪt fər ˈsɪksti ˈsɛkəndz | sɪns ðɪs ˈvɪdioʊ ˈstɑːrtɪd\">You've been saying it right for sixty seconds.. since this video started.</phoneme></lang>"
+    }
+  ],
+  "metadata": {
+    "channel": "english-shorts",
+    "job_id": "englishshorts-s02-d1",
+    "language": "ar-EG",
+    "title": "English Shorts s02 since/for, line 10 retake"
+  }
+}
