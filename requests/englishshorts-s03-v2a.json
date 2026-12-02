@@ -1,0 +1,62 @@
+{
+  "voice": "Puck",
+  "routing": "quality",
+  "format": "wav",
+  "sample_rate": 24000,
+  "temperature": 1,
+  "transcript": {
+    "language_codes": [
+      "ar-EG",
+      "en-US"
+    ],
+    "write_vtt": true
+  },
+  "turns": [
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: the first second of a viral video: an excited quiz-show host, fast and loud, «said ولا told؟» rising like a challenge.",
+      "text": "جاوب بسرعة: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"sɛd\">said</phoneme></lang> ولا <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld\">told</phoneme></lang>؟"
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a cheeky roast with comic timing: quick setup; «والقاموس دلوقتي بيعيّط» in mock-tragic sobbing tone, funny.",
+      "text": "لو قلت <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"sɛd\">said</phoneme></lang>.. يبقى ترجمت «قالّي» حرف بحرف.. والقاموس دلوقتي بيعيّط."
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: quick and vivid: the dictionary quote crisp; «زي البودي جارد» tough-guy voice for a second; «مايعدّيش» firm; «said to me» satisfied.",
+      "text": "<lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ˈkeɪmbrɪdʒ\">Cambridge</phoneme></lang> بيقول: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"seɪ dʌz nɑt teɪk ən ˌɪndəˈrɛkt ˈɑbdʒɛkt\">say does not take an indirect object.</phoneme></lang> يعني <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"sɛd\">said</phoneme></lang> زي البودي جارد: الشخص مايعدّيش بعدها على طول.. لازم <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tuː\">to</phoneme></lang> تدخّله: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"sɛd tə miː\">said to me.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: warm and funny, building up: «دي حضن» sweet and squishy; the three examples faster and bigger each time; the last one huge and absurd.",
+      "text": "أما <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld\">told</phoneme></lang>؟ دي حضن: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld miː\">told me..</phoneme></lang> <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld ʌs\">told us..</phoneme></lang> <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld ðə hoʊl ˈbɪldɪŋ\">told the whole building.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a comic scene: «تخيّل تبعت لمديرك» conspiratorial; the English message read like a nervous employee; then the punchline with deadpan timing, a beat before «بس».",
+      "text": "تخيّل تبعت لمديرك: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"maɪ ˈdɑktɚ sɛd miː tə steɪ ˈhoʊm\">My doctor said me to stay home.</phoneme></lang> هيصدّق إنك عيّان.. بس مش هيصدّق الإنجليزي."
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: confident and quick, the correct sentence clean and proud; the rule snapped out; «told» final.",
+      "text": "الصح: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"maɪ ˈdɑktɚ toʊld miː tə steɪ ˈhoʊm\">My doctor told me to stay home.</phoneme></lang> شخص بعد الفعل على طول؟ <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld\">told</phoneme></lang>."
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a rapid-fire game show: answers shouted out fast; «اوعى!» a playful alarm; the last «said!» triumphant.",
+      "text": "يلا بسرعة: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"hiː\">He</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"miː ðə ˈnuːz\">me the news?</phoneme></lang> <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"toʊld\">told</phoneme></lang>! <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ʃiː\">She</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tə miː\">to me?</phoneme></lang> اوعى! <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tuː\">to</phoneme></lang> في النص.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"sɛd\">said</phoneme></lang>!"
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a quick teasing cliffhanger, light.",
+      "text": "ومن غير شخص خالص؟ دي حلقة جاية."
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: cheeky and proud: the question quick; the English line sly and smug, the coolest line of the video.",
+      "text": "ولو حد سألك اتعلمت ده منين؟ <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ə ˈlɪtəl ˈeɪliən toʊld miː\">A little alien told me.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a bright, daring challenge: «املا الفراغين» bouncy, like a tough quiz; the English pieces clear with the gaps, left hanging.",
+      "text": "املا الفراغين في الكومنتات: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"hiː\">He</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tə miː ðæt hiː\">to me that he</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"hɪz ˈbɔs ˈɛvriθɪŋ\">his boss everything.</phoneme></lang>"
+    }
+  ],
+  "metadata": {
+    "channel": "english-shorts",
+    "job_id": "englishshorts-s03-v2a",
+    "language": "ar-EG",
+    "title": "English Shorts s03 v2 said/told, take v2a"
+  }
+}
