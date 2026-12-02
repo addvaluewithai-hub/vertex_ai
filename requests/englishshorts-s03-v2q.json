@@ -1,0 +1,30 @@
+{
+  "voice": "Puck",
+  "routing": "quality",
+  "format": "wav",
+  "sample_rate": 24000,
+  "temperature": 1,
+  "transcript": {
+    "language_codes": [
+      "ar-EG",
+      "en-US"
+    ],
+    "write_vtt": true
+  },
+  "turns": [
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a bright, quick dare: «اكتب الكلمتين بس» bouncy and short; the English pieces clear with the two gaps held, left hanging.",
+      "text": "اكتب الكلمتين بس في الكومنتات: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ʃiː\">She</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"miː wʌt hiː\">me what he</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tə hɝ\">to her.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small cheeky alien who loves human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep. Funny and quick, like a top comedy explainer on social media, with real comic timing; on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in natural, fluent General American English, exactly as the IPA says, never with an Arabic accent, flowing straight into and out of the Arabic with no pause. Pace: FAST and energetic, clearly quicker than normal conversation, tight, punchy, no gaps inside a sentence. Cairo pronunciation: قالّي, دلوقتي, عيّان. THIS LINE: a confident playful challenge, fast; the English clear, the two gaps held.",
+      "text": "اكتب الكلمتين بس في الكومنتات: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ʃiː\">She</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"miː wʌt hiː\">me what he</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tə hɝ\">to her.</phoneme></lang>"
+    }
+  ],
+  "metadata": {
+    "channel": "english-shorts",
+    "job_id": "englishshorts-s03-v2q",
+    "language": "ar-EG",
+    "title": "English Shorts s03 v2 short question"
+  }
+}
