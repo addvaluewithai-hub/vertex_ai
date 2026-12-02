@@ -1,0 +1,62 @@
+{
+  "voice": "Puck",
+  "routing": "quality",
+  "format": "wav",
+  "sample_rate": 24000,
+  "temperature": 1,
+  "transcript": {
+    "language_codes": [
+      "ar-EG",
+      "en-US"
+    ],
+    "write_vtt": true
+  },
+  "turns": [
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: a quiz show host setting a puzzle. The English sentence read slowly and naturally, like reading an email aloud; then «فيه غلطة» with a sly drop; «شايفها؟» rising, teasing, a challenge.",
+      "text": "آخر سطر في إيميلات ناس كتير: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"aɪ lʊk ˈfɔːrwərd tə ˈhɪr frəm ˈjuː\">I look forward to hear from you.</phoneme></lang> <short pause> فيه غلطة. شايفها؟"
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: the reveal. «hear» pointed and short, like tapping the wrong word; then «hearing» clear, bright and satisfied, stressing the -ing.",
+      "text": "<lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ˈhɪr\">hear</phoneme></lang>. <short pause> المفروض <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ˈhɪrɪŋ\">hearing</phoneme></lang>."
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: he plays the viewer's objection, outraged and high, waving his hands: «إزاي؟» shoots up, the rest fast and indignant.",
+      "text": "إزاي؟ ما احنا اتعلمنا إن بعد <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ˈtuː\">to</phoneme></lang>.. فعل عادي!"
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: agreeing warmly, then lowering the voice like revealing a spy in disguise: «تانية خالص» slow and meaningful; «لابسة نفس الهدوم» conspiratorial and amused.",
+      "text": "صح. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tə ˈɡoʊ\">to go</phoneme></lang>، <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"tu ˈiːt\">to eat</phoneme></lang>. بس دي <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ˈtuː\">to</phoneme></lang> تانية خالص.. <short pause> لابسة نفس الهدوم."
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: the turn. The joking stops: clear, steady teacher's voice, slower, every word distinct; stress «حرف جر» and the final «ing».",
+      "text": "دي معناها «إلى».. حرف جر. وبعد حرف الجر.. الفعل بياخد <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ɪŋ\">ing</phoneme></lang>."
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: sharing a trick with a friend, lively and quick: «طب تعرفها إزاي؟» curious and up; the English sentence happy and natural; «ماشية؟» checking; «يبقى ing» snappy, like closing a case.",
+      "text": "طب تعرفها إزاي؟ حط اسم مكان الفعل: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"aɪ lʊk ˈfɔːrwərd tə ðə ˈwiːkɛnd\">I look forward to the weekend.</phoneme></lang> ماشية؟ يبقى <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ɪŋ\">ing</phoneme></lang>."
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: a rule of three, building: the first two English phrases quick and rising, natural American; a beat; the third said with mock offence and pride, as if he himself was insulted.",
+      "text": "ونفس الحكاية في: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"aɪm ˈjuːst tə ˈweɪkɪŋ ʌp ˈɝːli\">I'm used to waking up early</phoneme></lang>.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"wɛn ɪt ˈkʌmz tə ˈkʊkɪŋ\">when it comes to cooking</phoneme></lang>.. <short pause> و.. <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"aɪ əbˈdʒɛkt tə ˈbiːɪŋ kɔːld ə bɪˈɡɪnɚ\">I object to being called a beginner.</phoneme></lang>"
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: the rule, read like an order. Slower than everything else, every word separated and perfectly clear, no humour; «ing» firm and final.",
+      "text": "القاعدة: لو <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ˈtuː\">to</phoneme></lang> حرف جر.. الفعل اللي بعدها، بياخد <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"ɪŋ\">ing</phoneme></lang>."
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: relaxed and fond, a friendly warning: «بس خلي بالك» light; the middle quick; «حتى من مديرك» a little shocked; then «وهتسكت» hushed, a shrug in the voice.",
+      "text": "بس خلي بالك.. من النهارده هتشوفها في كل إيميل يجيلك. حتى من مديرك. <short pause> وهتسكت."
+    },
+    {
+      "style": "Peek, a small alien who has studied human languages, talking straight to the viewer in Egyptian Arabic, Cairo street dialect, never Modern Standard Arabic. Bright, higher-pitched, slightly nasal cartoon voice, never deep or gravelly. Deadpan and warm: he is on the viewer's side, never mocking. Every English word or sentence (inside the lang tags) is spoken in clear, natural General American English with native pronunciation, exactly as the IPA says, never with an Arabic accent: switch accent completely for those words, then straight back to Cairo Arabic. Pace: fast and tight, quicker than ordinary conversation, no long silences inside a sentence. Cairo pronunciation: تاني not ثاني, دلوقتي, النهارده. THIS LINE: a pointed, playful challenge to the viewer: «صحّحها في الكومنتات» bright and inviting; the English sentence natural, with a teasing lift at the end.",
+      "text": "صحّحها في الكومنتات: <lang xml:lang=\"en-US\"><phoneme alphabet=\"ipa\" ph=\"aɪm ˈjuːst tə ˈweɪk ʌp ˈɝːli\">I'm used to wake up early.</phoneme></lang>"
+    }
+  ],
+  "metadata": {
+    "channel": "english-shorts",
+    "job_id": "englishshorts-s01-a1",
+    "language": "ar-EG",
+    "title": "English Shorts s01 look-forward, take a1"
+  }
+}
