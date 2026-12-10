@@ -20,16 +20,34 @@ on:
         description: "Branch or commit that holds request_path (default: main)"
         required: false
         type: string
+      check_urls:
+        description: "Side mode: space-separated URLs to check (status and content-type) instead of making a voice"
+        required: false
+        type: string
   repository_dispatch:
     types: [tts.generate]
 permissions:
-  contents: read
+  contents: write
   id-token: write
 concurrency:
   group: tts-${{ inputs.job_id || github.event.client_payload.job_id || github.run_id }}
   cancel-in-progress: false
 jobs:
+  check:
+    if: ${{ inputs.check_urls != '' && inputs.check_urls != null }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check URLs
+        env:
+          URLS: ${{ inputs.check_urls }}
+        run: |
+          for u in $URLS; do
+            case "$u" in https://*) ;; *) echo "skip $u"; continue;; esac
+            echo "CHECK $u $(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$u")"
+          done
   tts:
+    if: ${{ inputs.check_urls == '' || inputs.check_urls == null }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -74,6 +92,20 @@ jobs:
         env:
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
         run: node tts/cli.mjs --file request.json --job-id "$JOB_ID" --result result.json --output-dir out
+      - name: Deliver files to git (branch voice-out/<job id>)
+        if: success()
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir deliver && cp -r out/. deliver/ && cp result.json deliver/
+          cd deliver
+          git init -q -b voice-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Voice factory output for $JOB_ID"
+          git push -q --force "https://x-access-token:${PUSH_TOKEN}@github.com/${REPO}" "HEAD:refs/heads/voice-out/$JOB_ID"
+          echo "Delivered to branch voice-out/$JOB_ID"
       - name: Job summary
         if: always()
         run: |
