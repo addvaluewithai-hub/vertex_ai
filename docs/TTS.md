@@ -47,3 +47,7 @@ Locally, `node tts/cli.mjs --validate-only --file request.json` checks a request
   (Arabic letters, or a name in Latin letters so it is said the English way). Keep a list of fixes per series.
 - **Consistency:** the same voice name, the same style sentence; one turn per scene; a stored designed voice
   (`voice_…`) is possible later (preview).
+
+## Owner issue gateway
+
+For agents that can open owner-authored GitHub issues but cannot dispatch Actions directly, see [ISSUE_TTS.md](ISSUE_TTS.md) for the bounded dry-run/production contract and its public-data limitations.

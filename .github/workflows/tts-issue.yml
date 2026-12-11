@@ -1,0 +1,95 @@
+name: Vertex AI Voice Factory — Owner Issue
+on:
+  issues:
+    types: [opened]
+permissions: {}
+concurrency:
+  group: tts-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  tts:
+    if: >-
+      github.repository == 'addvaluewithai-hub/vertex_ai' &&
+      github.event.issue.user.login == 'addvaluewithai-hub' &&
+      github.event.sender.login == 'addvaluewithai-hub' &&
+      github.actor == 'addvaluewithai-hub' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      startsWith(github.event.issue.title, 'TTS: ')
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      TTS_REGION: global
+      SPEECH_REGION: eu
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Offline tests
+        run: npm test
+      - name: Validate owner issue (no charge)
+        id: prepare
+        run: |
+          node tts/issue-prepare.mjs
+          node tts/cli.mjs --validate-only --file request.json
+      - name: Check durable output before paid work
+        if: steps.prepare.outputs.mode == 'produce'
+        env:
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+        run: node --input-type=module -e 'import {getCloudinaryConfig} from "./tts/storage/cloudinary.mjs"; getCloudinaryConfig()'
+      - name: Authenticate to Google Cloud
+        if: steps.prepare.outputs.mode == 'produce'
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Speak, listen back, deliver
+        id: generate
+        if: steps.prepare.outputs.mode == 'produce'
+        env:
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          JOB_ID: ${{ steps.prepare.outputs.job_id }}
+        run: node tts/cli.mjs --file request.json --job-id "$JOB_ID" --result result.json --output-dir out
+      - name: Post result to the owner issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          MODE: ${{ steps.prepare.outputs.mode }}
+          VOICE: ${{ steps.prepare.outputs.voice }}
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          GENERATE_OUTCOME: ${{ steps.generate.outcome }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          let result = {};
+          try { result = JSON.parse(readFileSync("result.json", "utf8")); } catch {}
+          const receipt = {
+            id: result.id || null,
+            status: process.env.GENERATE_OUTCOME === "success" && result.status === "completed" && result.audio_url && result.transcript_url && result.vtt_url
+              ? "completed" : process.env.PREPARE_OUTCOME === "success" && result.status === "validated" && process.env.MODE === "dry-run" ? "validated" : "failed_or_incomplete",
+            mode: process.env.MODE || null, model: result.model || null,
+            voice: process.env.VOICE || result.voice || null, bytes: result.bytes || null, takes: result.takes || null,
+            audio_url: result.audio_url || null, transcript_url: result.transcript_url || null, vtt_url: result.vtt_url || null,
+            agreement: result.quality?.agreement ?? null, flagged: result.quality?.flagged ?? null,
+            duration_ms: result.transcript?.duration_ms ?? null,
+            word_count: result.transcript?.word_count ?? null,
+            run_url: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+          };
+          if (receipt.status === "validated") receipt.billable = false;
+          const message = "Voice factory receipt (only completed means audio and transcript were delivered):\n~~~json\n" + JSON.stringify(receipt,null,2) + "\n~~~\n";
+          writeFileSync("receipt.md", message);
+          JS
+          cat receipt.md >> "$GITHUB_STEP_SUMMARY"
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file receipt.md
