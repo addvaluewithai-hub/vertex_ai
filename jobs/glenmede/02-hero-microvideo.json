@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "video",
+  "model": "gemini-omni-1.1-flash-preview",
+  "duration_seconds": 5,
+  "resolution": "720p",
+  "aspect_ratio": "16:9",
+  "reference_image_uri": "https://res.cloudinary.com/lskr7x7h/image/upload/v1797462436/vertex-media-factory/glenmede-hero-still-01-49928055314.png",
+  "prompt": "Animate the attached photograph as a calm, subtle micro-video for a luxury website hero. Locked-off tripod shot: the camera does not move, zoom or pan at all, and the framing stays exactly as in the photograph. Only small natural motion: a gentle sea breeze makes the umbrella pine branches in the top-left sway slowly, and the dappled leaf shadows on the sunlit travertine wall shift softly in sync with them. The sea surface shimmers with slow, small ripples and soft sparkles of sunlight. The sky stays still and clear. Everything else stays perfectly still. Very slow, quiet, meditative pace, like a Scandinavian spa. No people, no boats, no birds, no new objects, no text, no cuts. Keep the warm golden light, the colors and the photorealism of the photograph. Ambient sound: soft sea and light wind only."
+}

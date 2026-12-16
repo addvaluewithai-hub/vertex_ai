@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "image",
+  "model": "gemini-3.1-flash-image",
+  "image_size": "1K",
+  "aspect_ratio": "16:9",
+  "prompt": "Wide 16:9 architectural photograph for the hero of a private wealth management website, calm and quietly luxurious, like a Scandinavian spa or a museum terrace. Late-afternoon golden sunlight. On the right third, a tall smooth wall of warm honey-colored travertine limestone, lit by the sun, with soft dappled leaf shadows from a tree falling across its surface. In the top-left corner, the branches and fine needles of an umbrella pine reach into the frame, softly out of focus. In the background, a calm deep-blue sea meets a clean horizon under a clear pale-blue sky with a faint warm haze. In the foreground, a wide pale stone terrace floor. The left two-thirds of the frame stays open and uncluttered (sky and sea) so a headline can sit over it. No people, no buildings on the horizon, no boats, no text, no logos, no watermark. Natural colors, warm stone against cool sea, gentle contrast, shot on a full-frame camera with a 35mm lens, eye-level, perfectly level horizon, photorealistic."
+}
