@@ -20,7 +20,7 @@ test("Veo durations are 4, 6 or 8 seconds under MAX_VEO_SECONDS, independent of 
 });
 test("Veo resolution is 720p unless the policy allows 1080p; 4k and 360p are refused",()=>{
   assert.equal(validateRequest(base).resolution,"720p");
-  assert.throws(()=>validateRequest({...base,resolution:"1080p"}),/MAX_VEO_RESOLUTION/);
+  assert.throws(()=>validateRequest({...base,resolution:"1080p"},{maxVeoResolution:"720p"}),/MAX_VEO_RESOLUTION/);
   assert.equal(validateRequest({...base,resolution:"1080p"},open).resolution,"1080p");
   for(const r of ["360p","4k"]) assert.throws(()=>validateRequest({...base,resolution:r},open),/MAX_VEO_RESOLUTION/);
   // the Omni cap is untouched by the Veo policy
