@@ -22,3 +22,19 @@ ffmpeg -i glenmede-hero-loop.mp4 -c:v libvpx-vp9 -b:v 0 -crf 34 -an glenmede-her
 
 Result: MP4 about 1.5 MB, WebM about 0.7 MB. Per Takeoff's standards the hero still needs a visible pause control
 (the loop plays indefinitely) and a reduced-motion fallback: show the poster frame instead.
+
+## Version 2: text-safe stills and Veo loops (desktop and mobile)
+
+The first clip could not carry the headline: the pine sat where the words go. These jobs make frames composed for the
+type (open sky where the headline sits) and loop them with Veo, giving the same still as first and last frame so the
+clip ends where it starts.
+
+| Job | Model | Output |
+|---|---|---|
+| `03-hero-still-desktop.json` | gemini-nano-banana-3, 2K, 16:9, guided by `refs/glenmede/hero-plate.jpg` | desktop still |
+| `04-hero-still-mobile.json` | gemini-nano-banana-3, 2K, 9:16, guided by the desktop still | mobile still |
+| `05-hero-loop-desktop.json` | veo-3.1-generate-001, 8 s, 1080p, 16:9, first = last = desktop still | desktop loop |
+| `06-hero-loop-mobile.json` | veo-3.1-generate-001, 8 s, 1080p, 9:16, first = last = mobile still | mobile loop |
+
+Run them in order. Jobs 04, 05 and 06 carry a `CLOUDINARY_URL_OF_THE_..._STILL` placeholder: replace it with the URL
+the still job printed before dispatching. Veo and the WIF credentials only work from `main`.

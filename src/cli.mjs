@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {join} from "node:path";
-import {validateRequest,validateJobId,imageParts,videoPart,audioPart,musicText,musicRequestVariants,responseShape} from "./schema.mjs";
+import {validateRequest,validateJobId,imageParts,videoPart,audioPart,musicText,musicRequestVariants,responseShape,isVeo} from "./schema.mjs";
+import {veoUrl,buildVeoRequest,veoVideo} from "./veo.mjs";
 import {prepareEditVideoInput,buildEditRequest,remuxOriginalAudio} from "./edit-video.mjs";
 import {prepareReferenceImage,buildVideoRequest,buildImageRequest,referenceToGeminiPart} from "./reference-image.mjs";
 function arg(k,d){const n=process.argv.indexOf("--"+k);return n<0?d:process.argv[n+1];}
@@ -54,6 +55,21 @@ async function generate(req,project){
       if(Array.isArray(r?.steps)&&r.steps.length){ const e=Error("Lyria returned output without audio"); e.shape=notes.join(" | ").slice(0,3000); throw e; }
     }
     const e=Error("Lyria returned no inline audio for any request layout"); e.shape=notes.join(" | ").slice(0,3000); throw e;
+  }
+  if(isVeo(req.model)){
+    const first=req.reference_image_uri?await prepareReferenceImage(req.reference_image_uri):null;
+    const last=req.last_frame_image_uri?await prepareReferenceImage(req.last_frame_image_uri):null;
+    const started=await post(veoUrl(project,req.model,"predictLongRunning"),buildVeoRequest(req,first,last));
+    if(typeof started.name!=="string") fail("Veo returned no operation name");
+    // Generation takes a few minutes. Polling is free; the job is billed once, when the video is produced.
+    for(let i=0;i<108;i++){
+      await new Promise(r=>setTimeout(r,10_000));
+      const op=await post(veoUrl(project,req.model,"fetchPredictOperation"),{operationName:started.name});
+      if(!op.done) continue;
+      const v=veoVideo(op);
+      return {bytes:outputBytes(v.data),mime:v.mime_type,usage:null,interaction_id:started.name.split("/").pop()};
+    }
+    fail("Veo did not finish within 18 minutes (operation "+started.name.split("/").pop()+")");
   }
   const url="https://aiplatform.googleapis.com/v1beta1/projects/"+project+"/locations/global/interactions";
   if(req.kind==="video_edit"){

@@ -1,5 +1,12 @@
-const IMAGES = new Set(["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image"]);
-const VIDEOS = new Set(["gemini-omni-1.1-flash-preview"]);
+const IMAGES = new Set(["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image", "gemini-nano-banana-3"]);
+// Stills are 1K to limit cost; Nano Banana 3 may also render 2K (owner approval 2026-12-17) for full-width hero frames.
+const IMAGE_SIZES = {"gemini-nano-banana-3":["1K","2K"]};
+// Veo runs on predictLongRunning in us-central1, not on the Interactions API. The owner approved it on 2026-12-17
+// for loops that need a first AND a last frame; everything else stays on Omni.
+const VEO = new Set(["veo-3.1-generate-001","veo-3.1-fast-generate-001"]);
+const VEO_SECONDS = [4,6,8], VEO_RES = ["720p","1080p"];
+export function isVeo(model){ return VEO.has(model); }
+const VIDEOS = new Set(["gemini-omni-1.1-flash-preview", ...VEO]);
 // Songs. lyria-3-pro-preview and lyria-3-clip-preview are the IDs Google Cloud documents for the Agent Platform;
 // lyria-3.5 is documented for the Gemini Developer API and is accepted here so it can be tried on the platform.
 const MUSIC = new Set(["lyria-3-pro-preview","lyria-3-clip-preview","lyria-3.5"]);
@@ -39,7 +46,7 @@ export function validateJobId(v) {
 }
 export function validateRequest(x, policy={}) {
   if(!x || typeof x!=="object" || Array.isArray(x)) fail("Expected request JSON object");
-  const allowed=new Set(["schemaVersion","mode","kind","prompt","model","aspect_ratio","image_size","duration_seconds","resolution","reference_image_uri","source_video_url","source_video_uri","trim_start_seconds","trim_duration_seconds","preserve_audio","reference_images"]);
+  const allowed=new Set(["schemaVersion","mode","kind","prompt","model","aspect_ratio","image_size","duration_seconds","resolution","reference_image_uri","source_video_url","source_video_uri","trim_start_seconds","trim_duration_seconds","preserve_audio","reference_images","last_frame_image_uri"]);
   for(const k of Object.keys(x)) if(!allowed.has(k)) fail("Unknown request field: "+k);
   if(x.schemaVersion!==1) fail("schemaVersion must equal 1");
   const mode=x.mode??"dry-run";
@@ -55,14 +62,17 @@ export function validateRequest(x, policy={}) {
   }
   const image=x.kind==="image",model=x.model??(image?"gemini-3.1-flash-lite-image":"gemini-omni-1.1-flash-preview");
   if(!(image?IMAGES:VIDEOS).has(model)) fail("Unsupported model for kind");
+  const veo=isVeo(model);
+  if(veo && x.kind!=="video") fail("Veo only generates new video; video_edit needs the Omni model");
+  if(x.last_frame_image_uri!==undefined && !(veo && x.reference_image_uri!==undefined)) fail("last_frame_image_uri needs a Veo model and reference_image_uri as the first frame");
   const aspect_ratio=x.aspect_ratio??(image?"1:1":x.kind==="video_edit"?"9:16":"16:9");
   if(!RATIOS.has(aspect_ratio) || (!image && !["16:9","9:16"].includes(aspect_ratio))) fail("Unsupported aspect_ratio");
   const common={schemaVersion:1,mode,kind:x.kind,prompt:x.prompt.trim(),model,aspect_ratio};
   if(!image && x.reference_images!==undefined) fail("reference_images only applies to images");
   if(image) {
-    if(x.duration_seconds!==undefined || x.resolution!==undefined || x.reference_image_uri!==undefined || x.source_video_url!==undefined || x.source_video_uri!==undefined || x.trim_start_seconds!==undefined || x.trim_duration_seconds!==undefined || x.preserve_audio!==undefined) fail("Video fields not allowed in image request");
+    if(x.duration_seconds!==undefined || x.resolution!==undefined || x.reference_image_uri!==undefined || x.last_frame_image_uri!==undefined || x.source_video_url!==undefined || x.source_video_uri!==undefined || x.trim_start_seconds!==undefined || x.trim_duration_seconds!==undefined || x.preserve_audio!==undefined) fail("Video fields not allowed in image request");
     const image_size=x.image_size??"1K";
-    if(image_size!=="1K") fail("Only 1K images allowed to limit cost");
+    if(!(IMAGE_SIZES[model]??["1K"]).includes(image_size)) fail("Only 1K images allowed to limit cost (2K with gemini-nano-banana-3)");
     if(x.reference_images===undefined) return {...common,image_size};
     if(!Array.isArray(x.reference_images) || x.reference_images.length<1 || x.reference_images.length>MAX_IMAGE_REFERENCES)
       fail("reference_images must list 1-"+MAX_IMAGE_REFERENCES+" images");
@@ -71,6 +81,22 @@ export function validateRequest(x, policy={}) {
     return {...common,image_size,reference_images};
   }
   if(x.image_size!==undefined) fail("image_size only applies to images");
+  if(veo){
+    // Veo has its own caps: 4, 6 or 8 seconds and 720p or 1080p, each under its own policy variable.
+    if(x.source_video_url!==undefined||x.source_video_uri!==undefined||x.trim_start_seconds!==undefined||x.trim_duration_seconds!==undefined||x.preserve_audio!==undefined)
+      fail("Editing fields only valid for video_edit");
+    const duration_seconds=x.duration_seconds??8, maxSeconds=Number(policy.maxVeoSeconds??process.env.MAX_VEO_SECONDS??8);
+    if(!VEO_SECONDS.includes(duration_seconds)) fail("Veo duration must be 4, 6 or 8 seconds");
+    if(!VEO_SECONDS.includes(maxSeconds) || duration_seconds>maxSeconds) fail("Exceeded MAX_VEO_SECONDS policy");
+    const resolution=x.resolution??"720p", maxResolution=policy.maxVeoResolution??process.env.MAX_VEO_RESOLUTION??"720p";
+    if(!VEO_RES.includes(resolution) || !VEO_RES.includes(maxResolution) || VEO_RES.indexOf(resolution)>VEO_RES.indexOf(maxResolution)) fail("Exceeded MAX_VEO_RESOLUTION policy");
+    const frames={};
+    for(const k of ["reference_image_uri","last_frame_image_uri"]) if(x[k]!==undefined){
+      frames[k]=validatedReferenceImageUri(x[k]);
+      if(/\.webp$/i.test(frames[k])) fail("Veo frames must be PNG or JPEG");
+    }
+    return {...common,duration_seconds,resolution,...frames};
+  }
   const resolution=x.resolution??"360p",maxResolution=policy.maxResolution??process.env.MAX_VIDEO_RESOLUTION??"360p";
   if(!RES.includes(resolution) || !RES.includes(maxResolution) || RES.indexOf(resolution)>RES.indexOf(maxResolution)) fail("Exceeded MAX_VIDEO_RESOLUTION policy");
   if(x.kind==="video_edit"){

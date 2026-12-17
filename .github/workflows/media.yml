@@ -38,6 +38,9 @@ jobs:
       # Owner approved 720p for the Otti pilot on 2026-10-23. Higher resolutions remain blocked.
       MAX_VIDEO_RESOLUTION: '720p'
       MAX_EDIT_SECONDS: ${{ vars.MAX_EDIT_SECONDS || '8' }}
+      # Owner approved Veo 3.1 for first-and-last-frame loops, up to 8 s and 1080p, on 2026-12-17. The Omni caps above are unchanged.
+      MAX_VEO_SECONDS: '8'
+      MAX_VEO_RESOLUTION: '1080p'
     steps:
       - uses: actions/checkout@v4
         with:
