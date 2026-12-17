@@ -64,3 +64,15 @@ test("Nano Banana 3 stills may be 2K; the other image models stay at 1K",()=>{
   assert.throws(()=>validateRequest({...img,model:"gemini-3.1-flash-image",image_size:"2K"}),/1K/);
   assert.throws(()=>validateRequest({...img,last_frame_image_uri:frame}),/Veo model|Video fields/);
 });
+test("Veo frames may be files committed under refs/, read from the checkout as JPEG or PNG",async()=>{
+  const {readRepoReference}=await import("../src/reference-image.mjs");
+  const r=validateRequest({...base,duration_seconds:8,resolution:"1080p",reference_image_uri:"refs/seaside/oak-terrace.jpg",last_frame_image_uri:"refs/seaside/oak-terrace.jpg"},open);
+  assert.equal(r.reference_image_uri,"refs/seaside/oak-terrace.jpg");
+  assert.throws(()=>validateRequest({...base,reference_image_uri:"refs/../secret.png"},open));
+  assert.throws(()=>validateRequest({...base,reference_image_uri:"src/cli.png"},open));
+  assert.throws(()=>validateRequest({...base,reference_image_uri:"refs/peek/x.webp"},open),/PNG or JPEG/);
+  const f=await readRepoReference(r.reference_image_uri);
+  assert.equal(f.mime_type,"image/jpeg");
+  const body=buildVeoRequest(r,f,f);
+  assert.equal(body.instances[0].image.bytesBase64Encoded,body.instances[0].lastFrame.bytesBase64Encoded);
+});
