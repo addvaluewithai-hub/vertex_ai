@@ -4,7 +4,7 @@ import {join} from "node:path";
 import {validateRequest,validateJobId,imageParts,videoPart,audioPart,musicText,musicRequestVariants,responseShape,isVeo} from "./schema.mjs";
 import {veoUrl,buildVeoRequest,veoVideo} from "./veo.mjs";
 import {prepareEditVideoInput,buildEditRequest,remuxOriginalAudio} from "./edit-video.mjs";
-import {prepareReferenceImage,buildVideoRequest,buildImageRequest,referenceToGeminiPart} from "./reference-image.mjs";
+import {prepareReferenceImage,readRepoReference,buildVideoRequest,buildImageRequest,referenceToGeminiPart} from "./reference-image.mjs";
 function arg(k,d){const n=process.argv.indexOf("--"+k);return n<0?d:process.argv[n+1];}
 function fail(m){throw Error(m);}
 async function post(url,payload){
@@ -57,8 +57,9 @@ async function generate(req,project){
     const e=Error("Lyria returned no inline audio for any request layout"); e.shape=notes.join(" | ").slice(0,3000); throw e;
   }
   if(isVeo(req.model)){
-    const first=req.reference_image_uri?await prepareReferenceImage(req.reference_image_uri):null;
-    const last=req.last_frame_image_uri?await prepareReferenceImage(req.last_frame_image_uri):null;
+    const frame=src=>src.startsWith("refs/")?readRepoReference(src):prepareReferenceImage(src);
+    const first=req.reference_image_uri?await frame(req.reference_image_uri):null;
+    const last=req.last_frame_image_uri?await frame(req.last_frame_image_uri):null;
     const started=await post(veoUrl(project,req.model,"predictLongRunning"),buildVeoRequest(req,first,last));
     if(typeof started.name!=="string") fail("Veo returned no operation name");
     // Generation takes a few minutes. Polling is free; the job is billed once, when the video is produced.

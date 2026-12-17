@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "video",
+  "model": "veo-3.1-generate-001",
+  "duration_seconds": 8,
+  "resolution": "1080p",
+  "aspect_ratio": "16:9",
+  "reference_image_uri": "refs/seaside/travertine-overhang.jpg",
+  "last_frame_image_uri": "refs/seaside/travertine-overhang.jpg",
+  "prompt": "Locked-off tripod shot: the camera does not move, pan, tilt or zoom, and there are no cuts. A calm, sunny afternoon on a travertine terrace above the open sea. A light sea breeze is in the air. The sea is alive: gentle swells roll slowly toward the viewer across the whole surface, and the bright sun glints on the water at the left sparkle and dance. The thin wisp of cloud above the horizon drifts very slowly to the right. Warm sunlight ripples faintly across the travertine floor, reflected up from the water, and the soft diagonal edge of the shadow on the stone wall breathes almost imperceptibly. The architecture, the overhanging roof, the wall and the horizon line stay perfectly still and solid. The motion is calm and continuous, like slow breathing, and settles back so the final frame matches the first exactly for a seamless loop. Photorealistic, natural light, no people, no birds, no boats, no text."
+}

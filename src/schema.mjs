@@ -92,7 +92,8 @@ export function validateRequest(x, policy={}) {
     if(!VEO_RES.includes(resolution) || !VEO_RES.includes(maxResolution) || VEO_RES.indexOf(resolution)>VEO_RES.indexOf(maxResolution)) fail("Exceeded MAX_VEO_RESOLUTION policy");
     const frames={};
     for(const k of ["reference_image_uri","last_frame_image_uri"]) if(x[k]!==undefined){
-      frames[k]=validatedReferenceImageUri(x[k]);
+      // A frame may also be a file committed under refs/ (read from the Actions checkout), so no upload is needed first.
+      frames[k]=validatedReferenceSource(x[k]);
       if(/\.webp$/i.test(frames[k])) fail("Veo frames must be PNG or JPEG");
     }
     return {...common,duration_seconds,resolution,...frames};
