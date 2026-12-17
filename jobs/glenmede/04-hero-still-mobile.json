@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "image",
+  "model": "gemini-nano-banana-3",
+  "aspect_ratio": "9:16",
+  "image_size": "2K",
+  "reference_images": [
+    "CLOUDINARY_URL_OF_THE_DESKTOP_STILL"
+  ],
+  "prompt": "Vertical 9:16 photograph of the same place as the attached image, in the same clear early-morning Mediterranean light, with the same honed travertine stone, the same calm deep-blue sea and the same natural colour. Medium-format camera on a tripod, deep focus. Composition for a phone screen: the whole upper half of the frame is open, cloudless, pale blue sky, completely empty and bright, with no trees, branches, birds, clouds or objects anywhere in it. The level sea horizon sits about two thirds of the way down, with fine small ripples below it. The travertine wall stands only in the lower right: it enters from the right edge, its top edge stays below the middle of the frame, and it covers roughly the right half of the lower third. The crisp, detailed, dappled shadow of a pine tree's branches and needles falls across the wall. A honed travertine terrace floor runs along the bottom. No pine branch in the sky. No people, no text, no logos, no lens flare, no vignette."
+}

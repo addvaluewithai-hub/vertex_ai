@@ -20,7 +20,7 @@ Each job is ONE image, ONE video or ONE song. Required properties: schemaVersion
 }
 ~~~
 
-Valid still models: gemini-3.1-flash-lite-image (default) and gemini-3.1-flash-image. The factory limits output to one 1K still per job. Aspect ratios: 1:1, 2:3, 3:2, 3:4, 4:3, 9:16, 16:9, 21:9.
+Valid still models: gemini-3.1-flash-lite-image (default), gemini-3.1-flash-image and gemini-nano-banana-3 (Nano Banana 3). The factory limits output to one 1K still per job; gemini-nano-banana-3 may also be asked for `"image_size": "2K"` (owner approval 2026-12-17) when a frame has to hold up full-width. Aspect ratios: 1:1, 2:3, 3:2, 3:4, 4:3, 9:16, 16:9, 21:9.
 
 Optional `reference_images` (1-3 entries) keeps a character or a style consistent: each entry is a file committed under
 `refs/` in this repository (e.g. `refs/peek/peek-present.png`, read from the Actions checkout), a public Cloudinary image
@@ -43,6 +43,25 @@ exactly as in the attached images"). Ready jobs for the Peek English Shorts are 
 ~~~
 
 Video uses the Google Cloud Agent Platform Interactions API, not the Gemini Developer API. Video length must be an integer between 3 and 10 seconds and <= MAX_VIDEO_SECONDS (Actions Variable default 5). Video output must be <= MAX_VIDEO_RESOLUTION (CLI default 360p; workflow pinned to the owner-approved 720p cap on 2026-10-23). Aspect ratio: 16:9 or 9:16. Optional reference_image_uri accepts a readable gs://bucket/path/to/startframe.png or .jpg, or a public https://res.cloudinary.com/CLOUD/image/upload/...png, .jpg or .webp URL. Cloudinary references are downloaded with a 10 MiB limit and no redirects, checked for their actual image signature, and sent as inline original bytes. No GCS bucket or GCS permissions are needed for Cloudinary input. Higher resolutions still require separate approval and a policy change.
+
+### Veo video with a first and a last frame (dry-run)
+
+~~~json
+{
+  "schemaVersion": 1,
+  "mode": "dry-run",
+  "kind": "video",
+  "model": "veo-3.1-generate-001",
+  "prompt": "Locked-off shot. The shadow of the branches sways slowly across the wall.",
+  "duration_seconds": 8,
+  "resolution": "1080p",
+  "aspect_ratio": "16:9",
+  "reference_image_uri": "https://res.cloudinary.com/CLOUD/image/upload/v1/vertex-media-factory/still.png",
+  "last_frame_image_uri": "https://res.cloudinary.com/CLOUD/image/upload/v1/vertex-media-factory/still.png"
+}
+~~~
+
+Omni stays the default video model. Veo (veo-3.1-generate-001, or veo-3.1-fast-generate-001) is used only when a job names it; the owner approved it on 2026-12-17 for clips that need a first and a last frame. `reference_image_uri` is the first frame and `last_frame_image_uri` the last; give the same image for both and the clip ends where it starts, so it loops. Frames are PNG or JPEG, from Cloudinary or gs://. Veo durations are 4, 6 or 8 seconds (<= MAX_VEO_SECONDS, workflow value 8) and resolutions 720p or 1080p (<= MAX_VEO_RESOLUTION, workflow value 1080p); these caps are separate from the Omni caps. Veo runs as a long-running prediction in us-central1 and usually takes a few minutes; the factory polls it and delivers the MP4 the same way as any other video. Output is silent (generateAudio is off). Veo cannot be used for video_edit.
 
 ### Music request (dry-run)
 

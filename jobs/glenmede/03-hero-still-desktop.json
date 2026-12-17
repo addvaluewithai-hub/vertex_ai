@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "image",
+  "model": "gemini-nano-banana-3",
+  "aspect_ratio": "16:9",
+  "image_size": "2K",
+  "reference_images": [
+    "refs/glenmede/hero-plate.jpg"
+  ],
+  "prompt": "Photorealistic architectural photograph in clear early-morning Mediterranean light, medium-format camera on a tripod, deep focus, natural colour. Follow the composition of the attached image closely. The left two thirds of the frame are open, cloudless, pale blue sky: completely empty, with no trees, branches, birds, clouds, boats or objects, bright and even, fading to a soft warm haze at the horizon. A calm deep-blue sea with a perfectly level horizon sits low in the frame, about three quarters of the way down, with fine small ripples. A honed travertine terrace floor runs along the bottom edge. On the right third stands a tall wall of honed travertine panels seen at a slight angle, lit by warm low sun, and across it falls the crisp, detailed, dappled shadow of a pine tree's branches and needles. One addition to the attached image: in the top right corner a real pine branch with long green needles reaches a short way into the frame in front of the wall, sunlit. It stays in the corner and does not extend over the open sky on the left. Fine stone texture, quiet and timeless. No people, no buildings other than the wall, no text, no logos, no lens flare, no vignette."
+}

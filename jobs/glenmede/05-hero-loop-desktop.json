@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "video",
+  "model": "veo-3.1-generate-001",
+  "duration_seconds": 8,
+  "resolution": "1080p",
+  "aspect_ratio": "16:9",
+  "reference_image_uri": "CLOUDINARY_URL_OF_THE_DESKTOP_STILL",
+  "last_frame_image_uri": "CLOUDINARY_URL_OF_THE_DESKTOP_STILL",
+  "prompt": "Locked-off tripod shot: the camera does not move, pan, tilt or zoom, and there are no cuts. A gentle sea breeze passes through. The shadow of the pine branches sways slowly and continuously across the travertine wall, the patches of sunlight between the needles shifting and shimmering. The real pine branch in the top right corner sways gently and its needles tremble. Small waves drift steadily across the calm sea and soft points of light glint on the water. The sky stays clear and empty; the wall, the horizon and the terrace stay perfectly still. The movement is unhurried, like slow breathing: it rises, eases, and settles back so the final frame matches the first exactly for a seamless loop. Photorealistic, natural light, no people, no text."
+}
