@@ -31,10 +31,35 @@ clip ends where it starts.
 
 | Job | Model | Output |
 |---|---|---|
-| `03-hero-still-desktop.json` | gemini-nano-banana-3, 2K, 16:9, guided by `refs/glenmede/hero-plate.jpg` | desktop still |
-| `04-hero-still-mobile.json` | gemini-nano-banana-3, 2K, 9:16, guided by the desktop still | mobile still |
-| `05-hero-loop-desktop.json` | veo-3.1-generate-001, 8 s, 1080p, 16:9, first = last = desktop still | desktop loop |
-| `06-hero-loop-mobile.json` | veo-3.1-generate-001, 8 s, 1080p, 9:16, first = last = mobile still | mobile loop |
+| `03-hero-still-desktop.json` | gemini-nano-banana-3, 2K, 16:9, guided by `refs/glenmede/hero-plate.jpg` | `vertex-media-factory/glenmede-hero-still-desktop-02-49950583588.jpg` (2720x1530) |
+| `04-hero-still-mobile.json` | gemini-nano-banana-3, 2K, 9:16, guided by the desktop still | `vertex-media-factory/glenmede-hero-still-mobile-02-49950758372.jpg` (1530x2720) |
+| `05-hero-loop-desktop.json` | veo-3.1-generate-001, 8 s, 1080p, 16:9, first = last = desktop still | `vertex-media-factory/glenmede-hero-loop-desktop-02-49950765572.mp4` |
+| `06-hero-loop-mobile.json` | veo-3.1-generate-001, 8 s, 1080p, 9:16, first = last = mobile still | `vertex-media-factory/glenmede-hero-loop-mobile-03-49951342510.mp4` |
 
-Run them in order. Jobs 04, 05 and 06 carry a `CLOUDINARY_URL_OF_THE_..._STILL` placeholder: replace it with the URL
-the still job printed before dispatching. Veo and the WIF credentials only work from `main`.
+Produced on 2026-12-17 from `main`. The job files now carry the URLs of the stills that were used, so 04, 05 and 06
+can be dispatched as they are; to start from a new still, run 03 (then 04) and put the URL it prints into the later
+jobs. Veo and the WIF credentials only work from `main`.
+
+The first mobile loop (`glenmede-hero-loop-mobile-02-49950920169.mp4`) moved the sea but left the shadow on the wall
+almost still, so job 06 was re-run with a prompt that makes the shadow the main action.
+
+### Scene positions (for placing text over the footage)
+
+| Cut | Horizon | Wall |
+|---|---|---|
+| Desktop 16:9 | 64% down | starts 63% across; a pine branch hangs in the top-right corner |
+| Mobile 9:16 | 67% down | right half, top edge 47.5% down; the sky above it is clear |
+
+### Web loop
+
+Veo's last frame is close to the first but not identical, and the motion does not pick up at the same speed, so the
+loop point still shows. `make-loop.py` fades the last second or so of the clip into its first (blended in numpy,
+fade length chosen automatically) and encodes the result:
+
+```bash
+python3 make-loop.py loop-desktop.mp4 web-desktop.mp4 1600x900 25   # about 7.0 s, 2.9 MB
+python3 make-loop.py loop-mobile.mp4  web-mobile.mp4  864x1536 23   # about 6.8 s, 1.9 MB
+```
+
+It needs ffmpeg, ffprobe and numpy. After the fade the change across the loop point is about the size of an ordinary
+step between two frames. Use the first frame of each loop as its poster so the video starts without a jump.
