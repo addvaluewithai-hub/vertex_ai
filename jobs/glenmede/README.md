@@ -61,5 +61,7 @@ python3 make-loop.py loop-desktop.mp4 web-desktop.mp4 1600x900 25   # about 7.0 
 python3 make-loop.py loop-mobile.mp4  web-mobile.mp4  864x1536 23   # about 6.8 s, 1.9 MB
 ```
 
-It needs ffmpeg, ffprobe and numpy. After the fade the change across the loop point is about the size of an ordinary
-step between two frames. Use the first frame of each loop as its poster so the video starts without a jump.
+It needs ffmpeg, ffprobe and numpy. Measured on a blurred copy of each loop, the change across the loop point went
+from about four times an ordinary frame-to-frame step to roughly the largest steps found elsewhere in the clip (at or
+below them in the full-size encodes, slightly above in the smaller web encodes). Nobody has reviewed the loop point
+by eye on a real device yet. Use the first frame of each loop as its poster so the video starts without a jump.
