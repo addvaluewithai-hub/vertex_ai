@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "mode": "produce",
+  "kind": "video",
+  "model": "veo-3.1-generate-001",
+  "duration_seconds": 8,
+  "resolution": "1080p",
+  "aspect_ratio": "16:9",
+  "reference_image_uri": "refs/seaside/oak-terrace.jpg",
+  "last_frame_image_uri": "refs/seaside/oak-terrace.jpg",
+  "prompt": "Locked-off tripod shot: the camera does not move, pan, tilt or zoom, and there are no cuts. The main subject is the tall travertine wall on the right and the shadow of a tree cast across it. A steady, warm sea breeze blows through an oak tree just out of frame on the right, and its shadow on the wall is clearly and constantly alive: the shadow branches sway from side to side across the stone, the shadow leaves flicker, flutter and shimmer, and bright sunlit gaps open and close between them, like dappled light under a tree on a windy afternoon. The shadow moves visibly throughout the whole clip, never freezing. The same breeze moves the dappled shadows on the terrace floor, the oak branch at the top left sways and its leaves flutter, the shrubs along the terrace edge rustle, the clouds drift slowly to the right and small waves roll across the sea. The wall itself, the stone joints, the terrace and the horizon line stay perfectly still and solid; the soft white fade at the bottom of the frame stays as it is. The swaying is continuous and rhythmic, and settles back at the end so the final frame matches the first exactly for a seamless loop. Photorealistic, natural sunlight, no people, no birds, no boats, no text."
+}
