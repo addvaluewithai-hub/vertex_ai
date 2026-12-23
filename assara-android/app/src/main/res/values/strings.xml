@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">عصّارة</string>
+
+    <!-- First run -->
+    <string name="setup_title">كل اللي بتصوّره، بس أخف</string>
+    <string name="setup_text">بصغّر أي فيديو أو صورة أول ما تتحفظ، وأنا شغّالة في الخلفية.</string>
+    <string name="setup_files">الوصول للملفات</string>
+    <string name="setup_files_text">عشان أبدّل الملف الكبير بالصغير.</string>
+    <string name="setup_notes">الإشعارات</string>
+    <string name="setup_notes_text">إشعار هادي يقولك وصلت لفين.</string>
+    <string name="setup_battery">الشغل في الخلفية</string>
+    <string name="setup_battery_text">من غيره الموبايل ممكن يقفلني.</string>
+    <string name="allow">اسمح</string>
+    <string name="allowed">تمام</string>
+    <string name="setup_delete">بعد ما أتأكد إن النسخة الصغيرة كاملة وسليمة، بمسح الأصل نهائي.</string>
+    <string name="setup_go">يلا نبدأ</string>
+    <string name="setup_need_files">اسمح بالوصول للملفات الأول</string>
+
+    <!-- Home -->
+    <string name="settings">الإعدادات</string>
+    <string name="saved">وفّرت لك</string>
+    <string name="saved_nothing">جاهزة أعصر</string>
+    <string name="saved_nothing_text">صوّر أي حاجة وهصغّرها على طول.</string>
+    <plurals name="saved_from">
+        <item quantity="one">من ملف واحد</item>
+        <item quantity="two">من ملفين</item>
+        <item quantity="few">من %1$s ملفات</item>
+        <item quantity="many">من %1$s ملف</item>
+        <item quantity="other">من %1$s ملف</item>
+    </plurals>
+    <string name="now_working">بعصر دلوقتي %1$s</string>
+    <string name="now_checking">ببدأ دلوقتي</string>
+    <string name="now_watching">صاحية ومستنية الجديد</string>
+    <string name="now_off">واقفة، مش بعصر حاجة</string>
+
+    <string name="new_title">اعصر الجديد على طول</string>
+    <string name="new_text">أول ما تصوّر، من غير ما تفتحني.</string>
+
+    <string name="old_title">القديم</string>
+    <plurals name="old_text">
+        <item quantity="one">ملف واحد حجمه %2$s، هيبقى حوالي %3$s.</item>
+        <item quantity="two">ملفين حجمهم %2$s، هيبقوا حوالي %3$s.</item>
+        <item quantity="few">%1$s ملفات حجمهم %2$s، هيبقوا حوالي %3$s.</item>
+        <item quantity="many">%1$s ملف حجمهم %2$s، هيبقوا حوالي %3$s.</item>
+        <item quantity="other">%1$s ملف حجمهم %2$s، هيبقوا حوالي %3$s.</item>
+    </plurals>
+    <string name="old_none">مفيش قديم محتاج يتعصر.</string>
+    <string name="old_start">اعصر القديم</string>
+    <string name="old_pause">وقّف القديم</string>
+    <string name="old_ask">نعصر القديم؟</string>
+    <string name="old_ask_text">هصغّر الملفات القديمة وأمسح الأصل بتاع كل واحد نهائي، ومفيش رجوع بعدها.\n\nلو لسه ما شفتش الجودة، صوّر فيديو قصير الأول وشوف طلع إزاي.</string>
+    <string name="not_now">مش دلوقتي</string>
+
+    <string name="photos_title">شغّل جوجل فوتوز وانت مطمن</string>
+    <string name="photos_text">افتح النسخ الاحتياطي عنده، وأنا هخبّي كل فيديو جديد لحد ما يصغر عشان الكبير ما يترفعش.</string>
+    <string name="photos_open">افتح جوجل فوتوز</string>
+
+    <string name="battery_title">الموبايل ممكن يقفلني</string>
+    <string name="battery_text">اسمحلي أشتغل في الخلفية عشان ما يفوتنيش حاجة.</string>
+
+    <string name="recent_title">آخر حاجة</string>
+    <string name="recent_none">أول ملف أعصره هتلاقيه هنا بحجمه قبل وبعد.</string>
+    <string name="before_after">%1$s ← %2$s</string>
+    <string name="saved_percent">وفّر %1$s</string>
+    <string name="kept">زي ما هو</string>
+
+    <string name="skip_light">خفيف من الأول</string>
+    <string name="skip_small">صغير من الأول</string>
+    <string name="skip_slow">تصوير بطيء، سبته بحركته</string>
+    <string name="skip_motion">صورة متحركة، سبتها بحركتها</string>
+    <string name="skip_360">صورة ٣٦٠ درجة، سبتها سليمة</string>
+    <string name="skip_transparent">خلفيتها شفافة، سبتها سليمة</string>
+    <string name="skip_unsupported">نوع ما بعصرهوش</string>
+    <string name="fail_unreadable">الملف مش راضي يفتح</string>
+    <string name="fail_space">مفيش مساحة كفاية، هجرّب تاني بعدين</string>
+    <string name="fail_write">مش مسموحلي أكتب في الفولدر ده</string>
+    <string name="fail_wrong">النسخة الصغيرة ما طلعتش مظبوطة، فسبت الأصل</string>
+    <string name="fail_encoder">الموبايل ما عرفش يصغّره، فسبت الأصل</string>
+    <string name="fail_bigger">ما صغرش كفاية، فسبت الأصل</string>
+
+    <!-- Settings -->
+    <string name="back">رجوع</string>
+    <string name="quality">الجودة</string>
+    <string name="quality_clear">أوضح</string>
+    <string name="quality_medium">متوسطة</string>
+    <string name="quality_strong">أصغر حجم</string>
+    <string name="quality_text">دقيقة الفيديو حوالي %1$s\nالصورة حوالي %2$s</string>
+    <string name="what">أعصر إيه</string>
+    <string name="what_videos">الفيديوهات</string>
+    <string name="what_photos">الصور</string>
+    <string name="what_motion">الصور المتحركة</string>
+    <string name="what_motion_text">بتبقى صورة عادية والحركة بتتمسح.</string>
+    <string name="when_title">أعصر إمتى</string>
+    <string name="when_charging">القديم وقت الشحن بس</string>
+    <string name="when_charging_text">الجديد بيتعصر على طول في كل الأحوال.</string>
+    <string name="gphotos">جوجل فوتوز</string>
+    <string name="gphotos_hide">خبّي الفيديو الجديد لحد ما يصغر</string>
+    <string name="gphotos_hide_text">بيختفي من الاستوديو شوية ويرجع صغير، فجوجل فوتوز ما يلحقش يرفع الكبير.</string>
+    <string name="folders">الفولدرات</string>
+    <plurals name="folder_text">
+        <item quantity="one">ملف واحد، %2$s</item>
+        <item quantity="two">ملفين، %2$s</item>
+        <item quantity="few">%1$s ملفات، %2$s</item>
+        <item quantity="many">%1$s ملف، %2$s</item>
+        <item quantity="other">%1$s ملف، %2$s</item>
+    </plurals>
+    <string name="autostart">بقف لوحدي؟</string>
+    <string name="autostart_text">شاومي وأوبو وفيفو وهواوي بيقفلوا البرامج في الخلفية. افتح الصفحة دي وشغّل عصّارة.</string>
+    <string name="autostart_open">افتح إعدادات الموبايل</string>
+
+    <!-- Notification -->
+    <string name="channel_name">شغل عصّارة</string>
+    <string name="channel_text">بيقولك بعصر إيه دلوقتي</string>
+    <string name="note_working">بعصر %1$s</string>
+    <string name="note_watching">صاحية ومستنية الجديد</string>
+    <string name="hold_permission">محتاجة إذن الوصول للملفات</string>
+    <string name="hold_camera">مستنية الكاميرا تتقفل</string>
+    <string name="hold_battery">البطارية قليلة، هكمّل مع الشحن</string>
+    <string name="hold_charger">مستنية الشاحن عشان أكمّل القديم</string>
+    <string name="hold_heat">الموبايل سخن، هكمّل لما يبرد</string>
+
+    <!-- Units -->
+    <string name="gb">%1$s جيجا</string>
+    <string name="mb">%1$s ميجا</string>
+    <string name="kb">%1$s كيلو</string>
+</resources>
