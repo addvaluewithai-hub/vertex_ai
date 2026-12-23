@@ -17,7 +17,11 @@ data class Settings(
     val quality: Quality = Quality.MEDIUM,
     val oldOnlyCharging: Boolean = false,
     /** Hide a new video from other apps until its small copy is ready. */
-    val hideUntilDone: Boolean = false,
+    val hideUntilDone: Boolean = true,
+    /** Days the original stays on the phone, out of sight, after its small copy is ready. */
+    val keepDays: Int = 3,
+    /** The card about turning on Google Photos has done its job. */
+    val photosOpened: Boolean = false,
     val motionPhotos: Boolean = false,
     /** Folders the user switched on or off by hand. Everything else follows the default. */
     val foldersOn: Set<String> = emptySet(),
@@ -51,6 +55,8 @@ class Prefs(context: Context) {
             putString("quality", next.quality.name)
             putBoolean("oldOnlyCharging", next.oldOnlyCharging)
             putBoolean("hideUntilDone", next.hideUntilDone)
+            putInt("keepDays", next.keepDays)
+            putBoolean("photosOpened", next.photosOpened)
             putBoolean("motionPhotos", next.motionPhotos)
             putStringSet("foldersOn", next.foldersOn)
             putStringSet("foldersOff", next.foldersOff)
@@ -69,6 +75,8 @@ class Prefs(context: Context) {
             quality = Quality.entries.find { it.name == store.getString("quality", null) } ?: d.quality,
             oldOnlyCharging = store.getBoolean("oldOnlyCharging", d.oldOnlyCharging),
             hideUntilDone = store.getBoolean("hideUntilDone", d.hideUntilDone),
+            keepDays = store.getInt("keepDays", d.keepDays),
+            photosOpened = store.getBoolean("photosOpened", d.photosOpened),
             motionPhotos = store.getBoolean("motionPhotos", d.motionPhotos),
             foldersOn = store.getStringSet("foldersOn", null).orEmpty().toSet(),
             foldersOff = store.getStringSet("foldersOff", null).orEmpty().toSet(),

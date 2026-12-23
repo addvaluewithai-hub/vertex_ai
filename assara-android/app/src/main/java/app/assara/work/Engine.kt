@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.MediaStore
 import android.util.Log
+import android.webkit.MimeTypeMap
 import app.assara.core.PhotoMarkers
 import app.assara.core.PhotoPlan
 import app.assara.core.Planner
@@ -21,6 +22,7 @@ import app.assara.core.VideoPlan
 import app.assara.data.Fail
 import app.assara.data.Item
 import app.assara.data.ItemDao
+import app.assara.data.Kept
 import app.assara.data.Kind
 import app.assara.data.Prefs
 import app.assara.data.Settings
@@ -31,6 +33,7 @@ import app.assara.media.VideoSqueezer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -77,8 +80,13 @@ class Engine(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val wake = Kind.entries.associateWith { Channel<Unit>(Channel.CONFLATED) }
     private val syncLock = Mutex()
+    /** Held while a file changes its name and its row follows, so nobody sees one without the other. */
+    private val moving = Mutex()
     private val libraryChanged = Channel<Unit>(Channel.CONFLATED)
     private val running = ConcurrentHashMap<Kind, Pair<Item, Job>>()
+    /** Files the user has just asked to keep as they are. Nothing else may touch them meanwhile. */
+    private val chosen: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val notes = KeepNotes(context)
     private val state = MutableStateFlow(Live())
     val live: StateFlow<Live> = state.asStateFlow()
 
@@ -111,7 +119,7 @@ class Engine(
         val previous = stopping
         loops = scope.launch {
             previous?.join()
-            recover()
+            moving.withLock { recover() }
             sync(full = true)
             launch { watchLibrary() }
             launch { watchSwitches() }
@@ -136,7 +144,10 @@ class Engine(
 
     /** Looks at the whole library again. */
     fun refresh() {
-        scope.launch { sync(full = true) }
+        scope.launch {
+            sync(full = true)
+            if (loops?.isActive == true) moving.withLock { tidy(starting = false) }
+        }
     }
 
     // ---- Finding work
@@ -181,6 +192,7 @@ class Engine(
             // Overlaps the previous look, so nothing slips between two of them.
             val since = if (full || lastSyncMs == 0L) 0L else lastSyncMs - 5 * 60_000
             try {
+                dropExpired(began)
                 if (full) dao.retryNoSpace()
                 index.sync(prefs.settings.value, since)
                 lastSyncMs = began
@@ -228,10 +240,7 @@ class Engine(
             }
             when (pick) {
                 is Pick.Go -> run(pick.item)
-                is Pick.Held -> {
-                    if (kind == Kind.VIDEO && pick.hold != Hold.CAMERA) unhideAll()
-                    withTimeoutOrNull(30_000) { wake.getValue(kind).receive() }
-                }
+                is Pick.Held -> withTimeoutOrNull(30_000) { wake.getValue(kind).receive() }
                 Pick.Soon -> withTimeoutOrNull(2_000) { wake.getValue(kind).receive() }
                 Pick.Idle -> wake.getValue(kind).receive()
             }
@@ -253,7 +262,8 @@ class Engine(
     }
 
     private suspend fun run(item: Item) {
-        val job = scope.launch(Dispatchers.IO) {
+        // Started only once it is on record, so that nothing moves the file from under it.
+        val job = scope.launch(Dispatchers.IO, CoroutineStart.LAZY) {
             val lock = context.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "assara:squeeze")
             lock.acquire(3 * 60 * 60_000L)
@@ -279,26 +289,12 @@ class Engine(
     }
 
     private suspend fun squeeze(queued: Item) {
-        // The row may have been hidden, moved or dropped since it was picked.
-        val row = dao.get(queued.path)?.takeIf { it.state == State.WAITING } ?: return
-        val original = File(row.path)
-        var source = row.hiddenPath?.let(::File) ?: original
-        if (!source.exists()) return dao.remove(row.path)
-        var item = row.copy(bytes = source.length(), originalBytes = source.length(), tries = row.tries + 1)
-
-        val touched = source.lastModified()
-        val now = System.currentTimeMillis()
-        if (now - touched in 0 until quiet(item.kind)) return dao.put(row.copy(modifiedMs = touched))
+        if (queued.path in chosen) return delay(300)
+        val item = moving.withLock { claim(queued.path) } ?: return
         // Something about this file keeps bringing the whole app down.
         if (item.tries > MAX_STARTS) return settle(item, State.FAILED, Fail.ENCODER.name)
-        if (item.kind == Kind.VIDEO && item.fresh && prefs.settings.value.hideUntilDone && item.hiddenPath == null) {
-            hide(item)?.let {
-                item = it
-                source = File(it.hiddenPath!!)
-            }
-        }
-        dao.put(item)
-
+        val original = File(item.path)
+        val source = item.hiddenPath?.let(::File) ?: original
         val temp = SafeSwap.tempFor(original, if (item.kind == Kind.VIDEO) "mp4" else "jpg")
         try {
             temp.delete()
@@ -309,7 +305,9 @@ class Engine(
         } catch (e: CancellationException) {
             // Making room for something else is not the file's fault.
             withContext(NonCancellable) {
-                dao.get(item.path)?.takeIf { it.state == State.WAITING }?.let { dao.put(it.copy(tries = row.tries)) }
+                moving.withLock {
+                    dao.get(item.path)?.takeIf { it.state == State.WAITING }?.let { dao.put(it.copy(tries = item.tries - 1)) }
+                }
             }
             throw e
         } catch (e: Exception) {
@@ -320,6 +318,26 @@ class Engine(
         }
     }
 
+    /** The file as it is now, hidden if it should be, or null when it is not ready or no longer there. */
+    private suspend fun claim(path: String): Item? {
+        // It may have been hidden, moved or dropped since it was picked.
+        val row = dao.get(path)?.takeIf { it.state == State.WAITING } ?: return null
+        val source = File(row.hiddenPath ?: row.path)
+        if (!source.exists()) {
+            dao.remove(row.path)
+            return null
+        }
+        val touched = source.lastModified()
+        if (System.currentTimeMillis() - touched in 0 until quiet(row.kind)) {
+            dao.put(row.copy(modifiedMs = touched))
+            return null
+        }
+        val item = row.copy(bytes = source.length(), originalBytes = source.length(), tries = row.tries + 1)
+        dao.put(item)
+        val hides = item.kind == Kind.VIDEO && item.fresh && item.hiddenPath == null && prefs.settings.value.hideUntilDone
+        return if (hides) hide(item) ?: item else item
+    }
+
     private suspend fun video(item: Item, original: File, source: File, temp: File) {
         val s = prefs.settings.value
         val probe = videos.probe(source) ?: return fail(item, Fail.UNREADABLE)
@@ -328,6 +346,7 @@ class Engine(
             is VideoPlan.Encode -> p
         }
         roomFor(plan.estimatedBytes, temp)?.let { return fail(item, it) }
+        if (item.fresh) notes.waiting(item, source)
 
         var problem = Fail.ENCODER
         // Some phones have a poor HEVC encoder. H.264 is larger but works everywhere.
@@ -390,23 +409,42 @@ class Engine(
 
     /** From here on nothing may interrupt: the small copy is good and takes the original's place. */
     private suspend fun finish(item: Item, original: File, source: File, temp: File) = withContext(NonCancellable) {
+        val (target, favourite) = moving.withLock { swap(item, original, source, temp) } ?: return@withContext
+        val uri = rescan(setOf(original.path, target.path))[target.path]
+        if (favourite && uri != null) markFavourite(uri)
+    }
+
+    /** @return the small file in its final place and whether it was a favourite, or null if nothing was replaced */
+    private suspend fun swap(item: Item, original: File, source: File, temp: File): Pair<File, Boolean>? {
+        // The user may have asked for the original at the very last moment.
+        if (original.path in chosen || dao.get(item.path)?.state != State.WAITING) return null
         val before = source.length()
         if (before != item.bytes) {
             // Edited, deleted or moved while we were busy with it. Our copy is out of date, so drop it.
             if (source.exists()) dao.put(item.copy(bytes = before, originalBytes = before, modifiedMs = source.lastModified(), tries = 0))
-            return@withContext
+            return null
         }
         val favourite = isFavourite(original)
-        val target = SafeSwap.replace(original, source, temp)
-        dao.move(
-            item.path,
-            item.copy(
-                path = target.path, bytes = target.length(), originalBytes = before,
-                state = State.DONE, reason = null, hiddenPath = null, finishedAt = System.currentTimeMillis(),
-            ),
+        val days = prefs.settings.value.keepDays
+        val swapped = SafeSwap.replace(original, source, temp, keep = days > 0)
+        val target = swapped.file
+        val now = System.currentTimeMillis()
+        val done = item.copy(
+            path = target.path, bytes = target.length(), originalBytes = before,
+            state = State.DONE, reason = null, hiddenPath = null, finishedAt = now,
         )
-        val uri = rescan(setOf(original.path, target.path))[target.path]
-        if (favourite && uri != null) markFavourite(uri)
+        val kept = swapped.kept?.let {
+            Kept(
+                path = it.path, originalPath = original.path, originalBytes = before,
+                smallPath = target.path, smallBytes = done.bytes, kind = item.kind,
+                savedAt = now, until = now + days * DAY,
+            )
+        }
+        dao.swapped(item.path, done, kept)
+        if (item.kind == Kind.VIDEO && item.fresh) {
+            if (kept != null) notes.kept(kept, days) else notes.cancel(original.path)
+        }
+        return target to favourite
     }
 
     private suspend fun leave(item: Item, why: Skip) = settle(item, State.SKIPPED, why.name)
@@ -428,29 +466,101 @@ class Engine(
 
     /** The original stays. If it was hidden, it comes back. */
     private suspend fun settle(item: Item, state: State, reason: String) = withContext(NonCancellable) {
-        val back = item.hiddenPath?.let { putBack(File(it)) } ?: File(item.path)
-        dao.move(
-            item.path,
-            item.copy(
-                path = back.path, state = state, reason = reason, hiddenPath = null,
-                bytes = back.length(), finishedAt = if (state == State.WAITING) 0 else System.currentTimeMillis(),
-            ),
-        )
+        if (item.kind == Kind.VIDEO && item.fresh) notes.cancel(item.path)
+        moving.withLock {
+            val back = item.hiddenPath?.let { putBack(File(it)) } ?: File(item.path)
+            dao.move(
+                item.path,
+                item.copy(
+                    path = back.path, state = state, reason = reason, hiddenPath = null,
+                    bytes = back.length(), finishedAt = if (state == State.WAITING) 0 else System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    // ---- Full quality for the ones that matter
+
+    /** The user wants this file as it was shot, whether it is waiting, half done or already small. */
+    fun keepOriginal(originalPath: String): Job = scope.launch(Dispatchers.IO) {
+        chosen += originalPath
+        notes.cancel(originalPath)
+        try {
+            running.values.filter { it.first.path == originalPath }.forEach { it.second.cancelAndJoin() }
+            val row = dao.get(originalPath)
+            if (row?.state == State.WAITING) settle(row, State.SKIPPED, Skip.CHOSEN.name)
+            else dao.keptOf(originalPath)?.let { restore(it) }
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not bring back $originalPath", e)
+        } finally {
+            chosen -= originalPath
+            notes.cancel(originalPath)
+        }
+    }
+
+    private suspend fun restore(kept: Kept) = withContext(NonCancellable) {
+        val small = File(kept.smallPath)
+        val back = moving.withLock {
+            val file = File(kept.path)
+            if (!file.exists()) return@withContext dao.dropKept(kept.path)
+            // A small copy that was edited since is the user's own work and stays.
+            val untouched = small.length() == kept.smallBytes
+            val favourite = untouched && isFavourite(small)
+            val back = SafeSwap.restore(file, File(kept.originalPath), small.takeIf { untouched })
+            dao.restored(
+                kept,
+                Item(
+                    path = back.path, kind = kept.kind, folder = back.parent.orEmpty(),
+                    bytes = kept.originalBytes, originalBytes = kept.originalBytes, estimatedBytes = kept.originalBytes,
+                    modifiedMs = back.lastModified(), fresh = true,
+                    state = State.SKIPPED, reason = Skip.CHOSEN.name, finishedAt = System.currentTimeMillis(),
+                ),
+                smallGone = untouched || !small.exists(),
+            )
+            back to favourite
+        }
+        val uri = rescan(setOf(small.path, back.first.path))[back.first.path]
+        if (back.second && uri != null) markFavourite(uri)
+    }
+
+    private suspend fun dropExpired(now: Long) {
+        for (kept in dao.keptUntil(now)) moving.withLock { drop(kept) }
+    }
+
+    /** Frees the space now instead of waiting for each one's day. */
+    fun dropAllKept() {
+        scope.launch(Dispatchers.IO) {
+            dropExpired(Long.MAX_VALUE)
+            sync(full = true) // files that did not fit before may fit now
+        }
+    }
+
+    private suspend fun drop(kept: Kept) {
+        val file = File(kept.path)
+        if (file.exists() && !file.delete()) return
+        dao.dropKept(kept.path)
+        notes.cancel(kept.originalPath)
     }
 
     // ---- Keeping new videos out of other apps' sight until they are small
 
-    /** @return false when hiding is switched off or not possible right now */
+    /**
+     * Also while the work has to wait for a cooler phone or a fuller battery: the point is that no
+     * other app uploads the large file first. The notification says where the video went.
+     *
+     * @return false when hiding is switched off
+     */
     private suspend fun hideNew(): Boolean {
         val s = prefs.settings.value
         if (!s.hideUntilDone || !s.squeezeNew) return false
-        val hold = conditions.hold(Kind.VIDEO, fresh = true, s)
-        if (hold != null && hold != Hold.CAMERA) return false
-        for (item in dao.freshVisibleVideos(System.currentTimeMillis(), quietSince = System.currentTimeMillis() - 2_000)) {
-            val original = File(item.path)
-            if (running[Kind.VIDEO]?.first?.path == item.path) continue
-            if (System.currentTimeMillis() - original.lastModified() < 2_000) continue
-            hide(item)
+        for (seen in dao.freshVisibleVideos(System.currentTimeMillis(), quietSince = System.currentTimeMillis() - 2_000)) {
+            val hidden = moving.withLock {
+                val item = dao.get(seen.path)?.takeIf { it.state == State.WAITING && it.hiddenPath == null }
+                val busy = running[Kind.VIDEO]?.first?.path == seen.path || seen.path in chosen
+                if (item == null || busy || System.currentTimeMillis() - File(item.path).lastModified() < 2_000) null
+                else hide(item)
+            }
+            if (hidden != null) notes.waiting(hidden, File(hidden.hiddenPath!!))
         }
         return true
     }
@@ -460,7 +570,7 @@ class Engine(
         try {
             val hidden = item.copy(hiddenPath = SafeSwap.hide(File(item.path)).path)
             dao.put(hidden)
-            rescan(setOf(item.path))
+            scope.launch { rescan(setOf(item.path)) }
             hidden
         } catch (e: IOException) {
             Log.w(TAG, "Could not hide ${item.path}", e)
@@ -469,23 +579,37 @@ class Engine(
     }
 
     private suspend fun unhideAll() {
-        for (item in dao.hidden()) {
-            if (running[item.kind]?.first?.path == item.path) continue
-            val hidden = File(item.hiddenPath ?: continue)
+        for (seen in dao.hidden()) moving.withLock {
+            val item = dao.get(seen.path) ?: return@withLock
+            val hidden = File(item.hiddenPath ?: return@withLock)
+            if (running[item.kind]?.first?.path == item.path || item.path in chosen) return@withLock
             val back = if (hidden.exists()) putBack(hidden) else File(item.path)
             dao.move(item.path, item.copy(path = back.path, hiddenPath = null))
+            notes.cancel(item.path)
         }
     }
 
-    private suspend fun putBack(hidden: File): File {
+    private fun putBack(hidden: File): File {
         val back = SafeSwap.unhide(hidden)
-        rescan(setOf(back.path))
+        scope.launch { rescan(setOf(back.path)) }
         return back
     }
 
     /** Cleans up after a crash, a flat battery or a reinstall. Does not need the database. */
     private suspend fun recover() {
         if (!Access.files(context)) return
+        tidy(starting = true)
+        for (item in dao.hidden()) dao.put(item.copy(hiddenPath = null))
+    }
+
+    /**
+     * Every hidden file must have a row that says why. One without comes back into view.
+     *
+     * @param starting nothing is being worked on yet, so everything unfinished goes
+     */
+    private suspend fun tidy(starting: Boolean) {
+        val known = dao.keptPaths().toMutableSet()
+        if (!starting) dao.hidden().mapNotNullTo(known) { it.hiddenPath }
         val folders = buildSet {
             dao.known().mapTo(this) { File(it.path).parentFile }
             @Suppress("DEPRECATION")
@@ -494,27 +618,50 @@ class Engine(
         }
         for (folder in folders.filterNotNull()) {
             val files = folder.listFiles { _, name ->
-                name.startsWith(SafeSwap.TEMP_PREFIX) || name.startsWith(SafeSwap.HIDDEN_PREFIX)
+                name.startsWith(SafeSwap.TEMP_PREFIX) || name.startsWith(SafeSwap.HIDDEN_PREFIX) ||
+                    name.startsWith(SafeSwap.KEPT_PREFIX)
             } ?: continue
             for (file in files) {
+                if (file.path in known) continue
+                val small = if (file.name.startsWith(SafeSwap.TEMP_PREFIX)) null else replacementOf(file)
                 if (file.name.startsWith(SafeSwap.TEMP_PREFIX)) {
-                    file.delete()
-                } else if (replacementExists(file)) {
-                    // The small copy was verified before it got its final name; only this delete was missed.
-                    file.delete()
+                    if (starting) file.delete()
+                } else if (small != null) {
+                    // The small copy was verified before it got its final name. The original only has to be written down.
+                    runCatching { adopt(file, small) }.onFailure { Log.w(TAG, "Could not set ${file.name} aside", it) }
                 } else {
                     runCatching { putBack(file) }.onFailure { Log.w(TAG, "Could not restore ${file.name}", it) }
                 }
             }
         }
-        for (item in dao.hidden()) dao.put(item.copy(hiddenPath = null))
     }
 
-    private fun replacementExists(hidden: File): Boolean {
-        val original = SafeSwap.originalOf(hidden)
-        val before = videos.probe(hidden) ?: return false
-        return listOf(original, File(original.parentFile, original.nameWithoutExtension + ".mp4")).any { file ->
-            file.exists() && videos.probe(file)?.let {
+    private suspend fun adopt(file: File, small: File) {
+        val original = SafeSwap.originalOf(file)
+        val set = if (file.name.startsWith(SafeSwap.HIDDEN_PREFIX)) SafeSwap.setAside(file) else file
+        val now = System.currentTimeMillis()
+        dao.put(
+            Kept(
+                path = set.path, originalPath = original.path, originalBytes = set.length(),
+                smallPath = small.path, smallBytes = small.length(),
+                kind = if (isVideo(original)) Kind.VIDEO else Kind.PHOTO,
+                savedAt = now, until = now + prefs.settings.value.keepDays.coerceAtLeast(1) * DAY,
+            ),
+        )
+    }
+
+    private fun isVideo(file: File) = MimeTypeMap.getSingleton()
+        .getMimeTypeFromExtension(file.extension.lowercase())?.startsWith("video/") == true
+
+    /** The small copy that took this file's place, if there is one. */
+    private fun replacementOf(aside: File): File? {
+        val original = SafeSwap.originalOf(aside)
+        val places = listOf("mp4", "jpg").map { File(original.parentFile, "${original.nameWithoutExtension}.$it") }
+        val there = (listOf(original) + places).distinct().filter { it.exists() && it.length() < aside.length() }
+        if (!isVideo(original)) return there.firstOrNull { !isVideo(it) }
+        val before = videos.probe(aside) ?: return null
+        return there.firstOrNull { file ->
+            isVideo(file) && videos.probe(file)?.let {
                 Planner.durationsMatch(before.facts.durationMs, it.facts.durationMs)
             } == true
         }
@@ -555,6 +702,7 @@ class Engine(
 
     private companion object {
         const val TAG = "Assara"
+        const val DAY = 24 * 60 * 60_000L
         const val MAX_TRIES = 3
         const val MAX_STARTS = 5
 

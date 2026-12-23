@@ -8,7 +8,7 @@ import android.os.Environment
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
 
-/** The three things the phone has to allow. Only [files] is required, the others keep it reliable. */
+/** What the phone has to allow. Only [files] is required, the others keep it reliable. */
 object Access {
     fun files(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
@@ -19,6 +19,10 @@ object Access {
 
     fun battery(context: Context): Boolean =
         context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+
+    /** Android puts apps to sleep when nobody opens them for a few months, and nobody has to open this one. */
+    fun staysAwakeUnopened(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 30 || context.packageManager.isAutoRevokeWhitelisted
 
     private fun has(context: Context, permission: String) =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

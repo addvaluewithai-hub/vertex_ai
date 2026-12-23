@@ -19,7 +19,7 @@ enum class Quality(
 }
 
 /** Why a file was left exactly as it was. Stored by name in the database. */
-enum class Skip { LIGHT, SMALL, SLOW_MOTION, MOTION_PHOTO, PANORAMA_360, TRANSPARENT, UNSUPPORTED }
+enum class Skip { CHOSEN, LIGHT, SMALL, SLOW_MOTION, MOTION_PHOTO, PANORAMA_360, TRANSPARENT, UNSUPPORTED }
 
 data class VideoFacts(
     val bytes: Long,

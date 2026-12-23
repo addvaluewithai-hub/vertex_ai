@@ -25,6 +25,8 @@ import app.assara.work.Access
 import app.assara.work.SqueezeService
 import app.assara.work.WakeJob
 
+private enum class Page { HOME, SETTINGS, KEPT }
+
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.inArabic())
 
@@ -51,23 +53,23 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                var inSettings by rememberSaveable { mutableStateOf(false) }
+                var page by rememberSaveable { mutableStateOf(Page.HOME) }
                 val dark = isSystemInDarkTheme()
-                LaunchedEffect(inSettings, dark, ready) {
-                    // The settings page is pale at the top, everything else is green.
+                LaunchedEffect(page, dark, ready) {
+                    // Home and setup are green at the top, the other pages are pale.
                     WindowCompat.getInsetsController(window, window.decorView)
-                        .isAppearanceLightStatusBars = ready && inSettings && !dark
+                        .isAppearanceLightStatusBars = ready && page != Page.HOME && !dark
                 }
 
                 when {
                     !ready -> Setup(visit) {
                         app.prefs.update { if (it.setupAt == 0L) it.copy(setupAt = System.currentTimeMillis()) else it }
                     }
-                    inSettings -> {
-                        BackHandler { inSettings = false }
-                        SettingsPage { inSettings = false }
+                    page == Page.HOME -> Home(visit, onKept = { page = Page.KEPT }) { page = Page.SETTINGS }
+                    else -> {
+                        BackHandler { page = Page.HOME }
+                        if (page == Page.KEPT) KeptPage { page = Page.HOME } else SettingsPage { page = Page.HOME }
                     }
-                    else -> Home(visit) { inSettings = true }
                 }
             }
         }

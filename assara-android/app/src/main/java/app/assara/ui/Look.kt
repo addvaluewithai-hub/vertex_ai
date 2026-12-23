@@ -104,6 +104,12 @@ fun number(value: Number, decimals: Int = 0): String =
 
 fun percent(part: Float): String = number((part * 100).toInt()) + "٪"
 
+fun Context.daysText(days: Int): String = when (days) {
+    1 -> getString(R.string.one_day)
+    7 -> getString(R.string.one_week)
+    else -> getString(R.string.some_days, number(days))
+}
+
 fun Context.size(bytes: Long): String {
     fun show(value: Double) = number(value, if (value < 10) 1 else 0)
     return when {

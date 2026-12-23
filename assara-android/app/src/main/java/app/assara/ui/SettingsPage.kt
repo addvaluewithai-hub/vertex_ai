@@ -23,6 +23,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,6 +77,19 @@ fun SettingsPage(onBack: () -> Unit) {
                 QualityRow(R.string.quality_clear, Quality.CLEAR, 0f, s.quality) { q -> change { it.copy(quality = q) } }
                 QualityRow(R.string.quality_medium, Quality.MEDIUM, .55f, s.quality) { q -> change { it.copy(quality = q) } }
                 QualityRow(R.string.quality_strong, Quality.STRONG, 1.3f, s.quality) { q -> change { it.copy(quality = q) } }
+            }
+
+            Section(R.string.keep)
+            Card(Modifier.selectableGroup(), padding = 0.dp) {
+                Spacer(Modifier.height(6.dp))
+                for (days in listOf(1, 3, 7, 0)) {
+                    ChoiceRow(
+                        if (days > 0) stringResource(R.string.keep_for, context.daysText(days)) else stringResource(R.string.keep_none),
+                        if (days > 0) null else stringResource(R.string.keep_none_text),
+                        s.keepDays == days,
+                    ) { change { it.copy(keepDays = days) } }
+                }
+                Spacer(Modifier.height(6.dp))
             }
 
             Section(R.string.what)
@@ -141,6 +156,22 @@ fun SettingsPage(onBack: () -> Unit) {
 @Composable
 private fun Section(title: Int) =
     Heading(title, Modifier.padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 10.dp))
+
+@Composable
+private fun ChoiceRow(title: String, text: String?, picked: Boolean, onPick: () -> Unit) = Row(
+    Modifier
+        .fillMaxWidth()
+        .selectable(picked, role = Role.RadioButton, onClick = onPick)
+        .padding(horizontal = 20.dp, vertical = 10.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = hues.ink)
+        if (text != null) Quiet(text)
+    }
+    RadioButton(picked, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = hues.good, unselectedColor = hues.quiet))
+}
 
 /** The same lemon, squeezed as hard as your files will be. */
 @Composable

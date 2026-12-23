@@ -13,7 +13,7 @@
     <string name="setup_battery_text">من غيره الموبايل ممكن يقفلني.</string>
     <string name="allow">اسمح</string>
     <string name="allowed">تمام</string>
-    <string name="setup_delete">بعد ما أتأكد إن النسخة الصغيرة كاملة وسليمة، بمسح الأصل نهائي.</string>
+    <string name="setup_delete">بعد ما أتأكد إن النسخة الصغيرة سليمة، بخلّي الأصل مستخبي معايا ٣ أيام، وبعدين بمسحه نهائي.</string>
     <string name="setup_go">يلا نبدأ</string>
     <string name="setup_need_files">اسمح بالوصول للملفات الأول</string>
 
@@ -49,15 +49,41 @@
     <string name="old_start">اعصر القديم</string>
     <string name="old_pause">وقّف القديم</string>
     <string name="old_ask">نعصر القديم؟</string>
-    <string name="old_ask_text">هصغّر الملفات القديمة وأمسح الأصل بتاع كل واحد نهائي، ومفيش رجوع بعدها.\n\nلو لسه ما شفتش الجودة، صوّر فيديو قصير الأول وشوف طلع إزاي.</string>
+    <string name="old_ask_text">هصغّر الملفات القديمة وأمسح الأصل بتاع كل واحد نهائي، ومفيش رجوع بعدها.</string>
+    <string name="old_ask_keep">هصغّر الملفات القديمة. الأصل بتاع كل واحد هيفضل مستخبي معايا %1$s، وبعدين بيتمسح نهائي. لو في فيديو غالي عليك، رجّعه بجودته قبل ما المدة تخلص.</string>
+    <string name="old_ask_try">لو لسه ما شفتش الجودة، صوّر فيديو قصير الأول وشوف طلع إزاي.</string>
     <string name="not_now">مش دلوقتي</string>
 
     <string name="photos_title">شغّل جوجل فوتوز وانت مطمن</string>
-    <string name="photos_text">افتح النسخ الاحتياطي عنده، وأنا هخبّي كل فيديو جديد لحد ما يصغر عشان الكبير ما يترفعش.</string>
+    <string name="photos_text">افتح النسخ الاحتياطي عنده. أنا بخبّي كل فيديو جديد لحد ما يصغر، عشان الكبير ما يترفعش.</string>
     <string name="photos_open">افتح جوجل فوتوز</string>
 
     <string name="battery_title">الموبايل ممكن يقفلني</string>
     <string name="battery_text">اسمحلي أشتغل في الخلفية عشان ما يفوتنيش حاجة.</string>
+    <string name="unused_title">ما تخليش الموبايل ينيّمني</string>
+    <string name="unused_text">لو ما فتحتنيش كام شهر، أندرويد ممكن يوقفني. في الصفحة اللي هتفتح انزل تحت واقفل اختيار إيقاف التطبيق لو مش مستخدم.</string>
+    <string name="unused_open">افتح الصفحة</string>
+
+    <string name="kept_title">الأصل لسه معايا</string>
+    <plurals name="kept_text">
+        <item quantity="one">ملف واحد حجمه %2$s. بيتمسح لوحده لما مدته تخلص، وساعتها المساحة تفضى.</item>
+        <item quantity="two">ملفين حجمهم %2$s. بيتمسحوا لوحدهم لما مدتهم تخلص، وساعتها المساحة تفضى.</item>
+        <item quantity="few">%1$s ملفات حجمهم %2$s. بيتمسحوا لوحدهم لما مدتهم تخلص، وساعتها المساحة تفضى.</item>
+        <item quantity="many">%1$s ملف حجمهم %2$s. بيتمسحوا لوحدهم لما مدتهم تخلص، وساعتها المساحة تفضى.</item>
+        <item quantity="other">%1$s ملف حجمهم %2$s. بيتمسحوا لوحدهم لما مدتهم تخلص، وساعتها المساحة تفضى.</item>
+    </plurals>
+    <string name="kept_open">رجّع ملف بجودته</string>
+    <string name="kept_page">رجّع الأصل</string>
+    <string name="kept_page_text">لو جوجل فوتوز رفع النسخة الصغيرة قبل ما ترجّع الأصل، هتلاقي الاتنين عنده. امسح الصغيرة من هناك.</string>
+    <string name="kept_none">مفيش حاجة مستنية دلوقتي.</string>
+    <string name="kept_size">الأصل %1$s</string>
+    <string name="kept_until">هيتمسح %1$s</string>
+    <string name="kept_restore">رجّعه</string>
+    <string name="kept_restoring">برجّعه</string>
+    <string name="kept_drop">امسحهم كلهم دلوقتي</string>
+    <string name="kept_ask">نمسحهم كلهم؟</string>
+    <string name="kept_ask_text">هيفضى %1$s على الموبايل، ومش هتقدر ترجّع أي ملف منهم بجودته بعدها.</string>
+    <string name="kept_ask_yes">امسحهم</string>
 
     <string name="recent_title">آخر حاجة</string>
     <string name="recent_none">أول ملف أعصره هتلاقيه هنا بحجمه قبل وبعد.</string>
@@ -65,6 +91,7 @@
     <string name="saved_percent">وفّر %1$s</string>
     <string name="kept">زي ما هو</string>
 
+    <string name="skip_chosen">بجودته زي ما طلبت</string>
     <string name="skip_light">خفيف من الأول</string>
     <string name="skip_small">صغير من الأول</string>
     <string name="skip_slow">تصوير بطيء، سبته بحركته</string>
@@ -86,6 +113,10 @@
     <string name="quality_medium">متوسطة</string>
     <string name="quality_strong">أصغر حجم</string>
     <string name="quality_text">دقيقة الفيديو حوالي %1$s\nالصورة حوالي %2$s</string>
+    <string name="keep">الأصل بعد ما أصغّره</string>
+    <string name="keep_for">خلّيه معايا %1$s</string>
+    <string name="keep_none">امسحه على طول</string>
+    <string name="keep_none_text">مش هتقدر ترجّع أي ملف بجودته.</string>
     <string name="what">أعصر إيه</string>
     <string name="what_videos">الفيديوهات</string>
     <string name="what_photos">الصور</string>
@@ -119,8 +150,20 @@
     <string name="hold_battery">البطارية قليلة، هكمّل مع الشحن</string>
     <string name="hold_charger">مستنية الشاحن عشان أكمّل القديم</string>
     <string name="hold_heat">الموبايل سخن، هكمّل لما يبرد</string>
+    <string name="channel_keep">الفيديوهات الجديدة</string>
+    <string name="channel_keep_text">زرار يسيب الفيديو بجودته الكاملة</string>
+    <string name="note_new_title">فيديو جديد، %1$s</string>
+    <string name="note_new_text">هصغّره لوحدي. لو غالي عليك، سيبه بجودته.</string>
+    <string name="note_new_hidden">هيظهر في الاستوديو أول ما يصغر. لو غالي عليك، سيبه بجودته.</string>
+    <string name="note_new_keep">سيبه بجودته</string>
+    <string name="note_kept_title">اتعصر من %1$s لـ %2$s</string>
+    <string name="note_kept_text">الأصل معايا %1$s لو عايز ترجّعه.</string>
+    <string name="note_kept_restore">رجّع الأصل</string>
 
     <!-- Units -->
+    <string name="one_day">يوم</string>
+    <string name="some_days">%1$s أيام</string>
+    <string name="one_week">أسبوع</string>
     <string name="gb">%1$s جيجا</string>
     <string name="mb">%1$s ميجا</string>
     <string name="kb">%1$s كيلو</string>

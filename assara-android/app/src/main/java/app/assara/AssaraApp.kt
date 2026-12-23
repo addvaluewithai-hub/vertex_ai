@@ -13,7 +13,7 @@ import java.util.Locale
 
 class AssaraApp : Application() {
     val prefs by lazy { Prefs(this) }
-    private val db by lazy { Db.open(this) }
+    internal val db by lazy { Db.open(this) }
     val items by lazy { db.items() }
     val index by lazy { MediaIndex(this, items) }
     val engine by lazy { Engine(this, prefs, items, index, VideoSqueezer(this), PhotoSqueezer()) }

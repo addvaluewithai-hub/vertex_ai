@@ -52,6 +52,12 @@ object Phone {
         )
     }
 
+    /** The switch is on the app's own page, except on Android 11 where it has a page to itself. */
+    fun openUnusedSwitch(context: Context) {
+        val own = if (Build.VERSION.SDK_INT == 30) Intent(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, context.self()) else null
+        context.tryOpen(*listOfNotNull(own, context.details()).toTypedArray())
+    }
+
     /** Pages where some makers keep a second, undocumented switch for background work. */
     fun openAutostart(context: Context) {
         val pages = listOf(

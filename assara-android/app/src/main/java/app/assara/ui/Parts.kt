@@ -121,7 +121,7 @@ fun Thumb(path: String, kind: Kind, modifier: Modifier = Modifier) {
 }
 
 @Suppress("DEPRECATION")
-private fun thumbnail(file: File, kind: Kind): Bitmap? = when {
+internal fun thumbnail(file: File, kind: Kind): Bitmap? = when {
     Build.VERSION.SDK_INT >= 29 && kind == Kind.VIDEO -> ThumbnailUtils.createVideoThumbnail(file, Size(192, 192), null)
     Build.VERSION.SDK_INT >= 29 -> ThumbnailUtils.createImageThumbnail(file, Size(192, 192), null)
     kind == Kind.VIDEO -> ThumbnailUtils.createVideoThumbnail(file.path, MediaStore.Images.Thumbnails.MINI_KIND)

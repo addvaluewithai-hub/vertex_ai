@@ -47,15 +47,17 @@ class MediaIndex(private val context: Context, private val dao: ItemDao) {
             if (!settings.includes(folder)) continue
             val before = known[row.path]
             if (before != null && (before.bytes == row.bytes || before.hiddenPath != null)) continue
+            // Right after a swap the library still tells the old size. The file itself does not.
+            if (before != null && before.bytes == file.length()) continue
             fresh += judge(kind, row, folder, settings, now)
         }
-        if (fresh.isNotEmpty()) dao.put(fresh)
+        if (fresh.isNotEmpty()) dao.learn(fresh)
 
         if (full) {
             val present = rows.mapTo(HashSet()) { it.second.path }
             known.values
                 .filter { it.state == State.WAITING && it.hiddenPath == null && it.path !in present }
-                .forEach { dao.remove(it.path) }
+                .forEach { dao.removeGone(it.path) }
         }
     }
 

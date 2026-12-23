@@ -57,6 +57,7 @@ import app.assara.app
 import app.assara.core.Skip
 import app.assara.data.Fail
 import app.assara.data.Item
+import app.assara.data.KeptTotals
 import app.assara.data.Settings
 import app.assara.data.State
 import app.assara.data.Totals
@@ -69,7 +70,7 @@ import java.io.File
 private val Nothing = Totals(0, 0, 0)
 
 @Composable
-fun Home(visit: Int, onSettings: () -> Unit) {
+fun Home(visit: Int, onKept: () -> Unit = {}, onSettings: () -> Unit) {
     val context = LocalContext.current
     val app = context.app
     val settings by app.prefs.settings.collectAsStateWithLifecycle()
@@ -77,7 +78,9 @@ fun Home(visit: Int, onSettings: () -> Unit) {
     val done by remember { app.items.done() }.collectAsStateWithLifecycle(Nothing)
     val old by remember { app.items.oldWaiting() }.collectAsStateWithLifecycle(null)
     val recent by remember { app.items.recent() }.collectAsStateWithLifecycle(emptyList())
+    val kept by remember { app.items.keptTotals() }.collectAsStateWithLifecycle(KeptTotals(0, 0))
     val battery = remember(visit) { Access.battery(context) }
+    val awake = remember(visit) { Access.staysAwakeUnopened(context) }
 
     fun change(edit: (Settings) -> Settings) {
         app.prefs.update(edit)
@@ -94,6 +97,13 @@ fun Home(visit: Int, onSettings: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 SoftButton(stringResource(R.string.allow), { Phone.askForBattery(context) })
             }
+        } else if (!awake) item {
+            Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+                Heading(R.string.unused_title)
+                Quiet(stringResource(R.string.unused_text))
+                Spacer(Modifier.height(12.dp))
+                SoftButton(stringResource(R.string.unused_open), { Phone.openUnusedSwitch(context) })
+            }
         }
         item {
             Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), padding = 0.dp) {
@@ -104,17 +114,25 @@ fun Home(visit: Int, onSettings: () -> Unit) {
             }
         }
         old?.let { totals ->
-            item { OldLibrary(totals, settings.squeezeOld) { on -> change { it.copy(squeezeOld = on) } } }
-            if (totals.files == 0 && done.files > 0 && !settings.hideUntilDone) item {
+            item { OldLibrary(totals, settings.squeezeOld, settings.keepDays) { on -> change { it.copy(squeezeOld = on) } } }
+            if (totals.files == 0 && done.files > 0 && !settings.photosOpened) item {
                 Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
                     Heading(R.string.photos_title)
                     Quiet(stringResource(R.string.photos_text))
                     Spacer(Modifier.height(12.dp))
                     SoftButton(stringResource(R.string.photos_open), {
-                        change { it.copy(hideUntilDone = true) }
+                        change { it.copy(hideUntilDone = true, photosOpened = true) }
                         Phone.openGooglePhotos(context)
                     })
                 }
+            }
+        }
+        if (kept.files > 0) item {
+            Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+                Heading(R.string.kept_title)
+                Quiet(pluralStringResource(R.plurals.kept_text, kept.files, number(kept.files), context.size(kept.bytes)))
+                Spacer(Modifier.height(12.dp))
+                SoftButton(stringResource(R.string.kept_open), onKept)
             }
         }
         item { Heading(R.string.recent_title, Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 6.dp)) }
@@ -214,7 +232,7 @@ internal fun Hero(done: Totals, live: Live, settings: Settings, old: Totals?, on
 }
 
 @Composable
-private fun OldLibrary(old: Totals, running: Boolean, onRun: (Boolean) -> Unit) {
+private fun OldLibrary(old: Totals, running: Boolean, keepDays: Int, onRun: (Boolean) -> Unit) {
     val context = LocalContext.current
     var asking by rememberSaveable { mutableStateOf(false) }
     Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
@@ -235,7 +253,10 @@ private fun OldLibrary(old: Totals, running: Boolean, onRun: (Boolean) -> Unit) 
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.old_ask), style = MaterialTheme.typography.titleLarge) },
-        text = { Text(stringResource(R.string.old_ask_text), style = MaterialTheme.typography.bodyLarge) },
+        text = {
+            val ask = if (keepDays > 0) stringResource(R.string.old_ask_keep, context.daysText(keepDays)) else stringResource(R.string.old_ask_text)
+            Text(ask + "\n\n" + stringResource(R.string.old_ask_try), style = MaterialTheme.typography.bodyLarge)
+        },
         confirmButton = {
             BigButton(stringResource(R.string.old_start), {
                 asking = false
@@ -289,6 +310,7 @@ private fun RecentRow(item: Item) {
 }
 
 private fun reason(item: Item): Int = when (item.reason) {
+    Skip.CHOSEN.name -> R.string.skip_chosen
     Skip.LIGHT.name -> R.string.skip_light
     Skip.SMALL.name -> R.string.skip_small
     Skip.SLOW_MOTION.name -> R.string.skip_slow

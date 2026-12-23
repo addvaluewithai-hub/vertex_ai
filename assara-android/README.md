@@ -1,6 +1,7 @@
 # عصّارة (Assara)
 
-An Android app that shrinks photos and videos as soon as they are shot, then deletes the original.
+An Android app that shrinks photos and videos as soon as they are shot. The original stays on the phone,
+out of sight, for three days and is then deleted.
 It runs in the background and can also work through the existing library. The interface is in
 Egyptian Arabic. The app has no internet permission, so nothing leaves the phone.
 
@@ -22,19 +23,29 @@ HDR becomes SDR.
 
 ## How the original is protected
 
-`core/SafeSwap.kt` is the only code that removes a user's file, and it runs last:
+`core/SafeSwap.kt` is the only code that takes an original out of its place, and it runs last:
 
 1. The small copy is written next to the original under a hidden name.
 2. It is opened again and checked: same length, sound still there, and frames from the start,
    middle and end that look like the original's.
 3. It has to be at least 20% smaller, or it is thrown away.
-4. It is flushed to disk and renamed over the original in one step.
+4. It is flushed to disk and takes the original's name.
+5. The original is set aside in the same folder under a hidden name, and deleted when its time is up.
+   One day, three days, a week or no time at all can be chosen in the settings.
 
 If any step fails the original stays. After a crash or a flat battery, the next start clears
-half-written copies and restores hidden originals, even if the app was reinstalled.
+half-written copies, restores hidden originals and finds the ones that were set aside, even if the app
+was reinstalled. Uninstalling leaves originals that were set aside on the phone until then.
 
 A file that fails for a passing reason, such as the encoder crashing, is tried up to three times with a
 pause in between, then left as it is.
+
+## Keeping a video in full quality
+
+A new video is hidden from other apps until its small copy is ready, so that Google Photos finds only
+the small one. Meanwhile a quiet notification (`work/KeepNotes.kt`) offers to keep the video as it was shot.
+The same button, and a page in the app, bring any original back while it is still set aside. A file kept
+by hand is never squeezed again.
 
 ## How it stays awake
 
@@ -42,6 +53,8 @@ pause in between, then left as it is.
 - `work/WakeUps.kt`: a system job that fires when media is added and every three hours, plus a
   start at boot. These bring the service back if the phone's battery manager kills it.
 - `work/Conditions.kt`: work waits while the camera is open, the phone is hot or the battery is low.
+- Android stops apps that nobody opens for a few months. The home screen shows how to switch that off
+  until it is off.
 
 ## Build
 

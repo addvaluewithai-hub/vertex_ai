@@ -13,6 +13,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 enum class Kind { VIDEO, PHOTO }
 
@@ -42,9 +43,23 @@ data class Item(
     val finishedAt: Long = 0,
 )
 
+/** An original that was set aside. It is deleted at [until] unless the user takes it back. */
+@Entity(tableName = "kept", indices = [Index("originalPath")])
+data class Kept(
+    @PrimaryKey val path: String,
+    val originalPath: String,
+    val originalBytes: Long,
+    val smallPath: String,
+    val smallBytes: Long,
+    val kind: Kind,
+    val savedAt: Long,
+    val until: Long,
+)
+
 enum class Fail { UNREADABLE, NO_SPACE, NOT_WRITABLE, LOOKS_WRONG, ENCODER, BIGGER }
 
 data class Known(val path: String, val bytes: Long, val state: State, val hiddenPath: String?)
+data class KeptTotals(val files: Int, val bytes: Long)
 data class Totals(val files: Int, val before: Long, val after: Long)
 
 @Dao
@@ -64,8 +79,21 @@ interface ItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(item: Item)
 
+    /** Adds what the library reported, unless the file was hidden or finished while it was being read. */
+    @Transaction
+    suspend fun learn(items: List<Item>) {
+        for (item in items) {
+            val now = known(item.path)
+            if (now == null || (now.hiddenPath == null && now.bytes != File(item.path).length())) put(item)
+        }
+    }
+
     @Query("DELETE FROM items WHERE path = :path")
     suspend fun remove(path: String)
+
+    /** For a file the library no longer lists. One that was hidden a moment ago is not listed either. */
+    @Query("DELETE FROM items WHERE path = :path AND state = 'WAITING' AND hiddenPath IS NULL")
+    suspend fun removeGone(path: String)
 
     @Transaction
     suspend fun move(oldPath: String, item: Item) {
@@ -103,12 +131,49 @@ interface ItemDao {
     @Query("UPDATE items SET state = 'WAITING', reason = NULL, tries = 0 WHERE state = 'FAILED' AND reason = 'NO_SPACE'")
     suspend fun retryNoSpace()
 
-    /** After a quality or folder change every undone file is judged again from scratch. */
-    @Query("DELETE FROM items WHERE state != 'DONE' AND hiddenPath IS NULL")
+    // ---- Originals set aside for a while
+
+    @Transaction
+    suspend fun swapped(oldPath: String, item: Item, kept: Kept?) {
+        move(oldPath, item)
+        if (kept != null) put(kept)
+    }
+
+    @Transaction
+    suspend fun restored(kept: Kept, item: Item, smallGone: Boolean) {
+        if (smallGone) remove(kept.smallPath)
+        dropKept(kept.path)
+        put(item)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(kept: Kept)
+
+    @Query("DELETE FROM kept WHERE path = :path")
+    suspend fun dropKept(path: String)
+
+    /** Videos first, they are the ones worth going back for. */
+    @Query("SELECT * FROM kept ORDER BY CASE kind WHEN 'VIDEO' THEN 0 ELSE 1 END, savedAt DESC")
+    fun kept(): Flow<List<Kept>>
+
+    @Query("SELECT COUNT(*) AS files, COALESCE(SUM(originalBytes),0) AS bytes FROM kept")
+    fun keptTotals(): Flow<KeptTotals>
+
+    @Query("SELECT path FROM kept")
+    suspend fun keptPaths(): List<String>
+
+    @Query("SELECT * FROM kept WHERE until <= :now")
+    suspend fun keptUntil(now: Long): List<Kept>
+
+    @Query("SELECT * FROM kept WHERE originalPath = :path ORDER BY savedAt DESC LIMIT 1")
+    suspend fun keptOf(path: String): Kept?
+
+    /** After a quality or folder change every undone file is judged again, but not what the user chose by hand. */
+    @Query("DELETE FROM items WHERE state != 'DONE' AND hiddenPath IS NULL AND (reason IS NULL OR reason != 'CHOSEN')")
     suspend fun forgetUndone()
 }
 
-@Database(entities = [Item::class], version = 1, exportSchema = false)
+@Database(entities = [Item::class, Kept::class], version = 1, exportSchema = false)
 abstract class Db : RoomDatabase() {
     abstract fun items(): ItemDao
 
