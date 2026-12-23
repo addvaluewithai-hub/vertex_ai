@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="leaf">#1F6B45</color>
+    <style name="Theme.Assara" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/leaf</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
