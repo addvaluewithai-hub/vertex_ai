@@ -1,0 +1,42 @@
+name: Places API access test
+# Manual check only: can this project call Places API (New) through Workload Identity Federation?
+# Makes at most two small requests and prints status codes, never the place data.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: places-access-test
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          token_format: access_token
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Two test calls
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          report() { # file, label, http code
+            echo "$2: HTTP $3"
+            jq -r 'if .error then "  status=\(.error.status) reason=\([.error.details[]?.reason // empty]|join(","))" else "  ok" end' "$1" 2>/dev/null || echo "  unreadable reply"
+          }
+          code=$(curl -sS -m 30 -o a.json -w '%{http_code}' -X POST https://places.googleapis.com/v1/places:searchText \
+            -H "Authorization: Bearer $TOKEN" -H "X-Goog-User-Project: $PROJECT" -H 'Content-Type: application/json' \
+            -H 'X-Goog-FieldMask: places.id' -d '{"textQuery":"dental clinic Dubai","pageSize":1}')
+          report a.json "Search, IDs only" "$code"
+          id=$(jq -r '.places[0].id // empty' a.json)
+          [ -n "$id" ] || exit 0
+          code=$(curl -sS -m 30 -o b.json -w '%{http_code}' "https://places.googleapis.com/v1/places/$id" \
+            -H "Authorization: Bearer $TOKEN" -H "X-Goog-User-Project: $PROJECT" -H 'X-Goog-FieldMask: id,websiteUri')
+          report b.json "Place Details" "$code"
