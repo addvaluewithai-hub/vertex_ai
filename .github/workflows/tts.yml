@@ -74,6 +74,15 @@ jobs:
         env:
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
         run: node tts/cli.mjs --file request.json --job-id "$JOB_ID" --result result.json --output-dir out
+      # Safety net: if the Cloudinary upload fails (for example over quota), the finished take is kept here instead of being lost.
+      - name: Keep the take if delivery failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-${{ env.JOB_ID }}
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Job summary
         if: always()
         run: |
