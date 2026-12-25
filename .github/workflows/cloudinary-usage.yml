@@ -1,0 +1,50 @@
+name: Cloudinary usage check
+# Manual, read-only: how much of the Cloudinary quota is used, and how much of it is voices (gemini-tts/).
+# This repository is public, so it prints totals only, never file or folder names.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: cloudinary-usage
+  cancel-in-progress: false
+jobs:
+  usage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read usage
+        env:
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+        run: |
+          cat > usage.mjs <<'JS'
+          const u = new URL(process.env.CLOUDINARY_URL.trim());
+          const auth = 'Basic ' + Buffer.from(`${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64');
+          const get = async (p) => {
+            const r = await fetch(`https://api.cloudinary.com/v1_1/${u.hostname}/${p}`, { headers: { Authorization: auth }, signal: AbortSignal.timeout(30000) });
+            if (!r.ok) throw new Error(`${p.split('?')[0]}: HTTP ${r.status}`);
+            return r.json();
+          };
+          const gb = (n) => (n / 1e9).toFixed(2) + ' GB';
+          const s = await get('usage');
+          console.log('plan', s.plan, '| updated', s.last_updated);
+          for (const k of ['credits', 'storage', 'bandwidth', 'transformations', 'objects']) {
+            const x = s[k]; if (x) console.log(k, JSON.stringify(x), k === 'storage' || k === 'bandwidth' ? gb(x.usage) : '');
+          }
+          for (const type of ['video', 'image', 'raw']) {
+            const sum = {}; let next = '', pages = 0;
+            do {
+              const d = await get(`resources/${type}/upload?max_results=500${next ? '&next_cursor=' + encodeURIComponent(next) : ''}`);
+              for (const r of d.resources) {
+                const g = r.public_id.startsWith('gemini-tts/') ? 'voices' : 'other';
+                const m = `${g} ${r.created_at.slice(0, 7)}`;
+                (sum[m] ??= { files: 0, bytes: 0 }).files++; sum[m].bytes += r.bytes;
+              }
+              next = d.next_cursor; pages++;
+            } while (next && pages < 20);
+            for (const m of Object.keys(sum).sort()) console.log(type, '|', m, '|', sum[m].files, 'files |', gb(sum[m].bytes));
+            if (next) console.log(type, 'has more pages, not counted');
+          }
+          JS
+          node usage.mjs
